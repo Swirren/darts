@@ -1,0 +1,85 @@
+app: "darts"
+profiles:
+  "Swirren":
+    won: 2
+    played: 2
+    records:
+      top: 110
+      sum: 572
+      turns: 22
+      bull: 0
+      miss: 9
+      modes:
+        "301":
+          played: 1
+          won: 1
+          best: 14
+          note: ""
+        "High Score":
+          played: 1
+          won: 1
+          best: 271
+          note: "8 rounds"
+games:
+  - id: 1798659105713
+    date: "Dec 30, 2026, 2:31 PM"
+    game: "High Score"
+    settings: "8 rounds"
+    winner: "Swirren"
+    scores:
+      - "Swirren: 271"
+    turns:
+      - "Swirren: T17 T18 S5o"
+      - "Swirren: S12i S4i M"
+      - "Swirren: M S19i M"
+      - "Swirren: S6i S11i S4i"
+      - "Swirren: T4 S8o S8i"
+      - "Swirren: S4i S2i S9i"
+      - "Swirren: S10i S7i S11i"
+      - "Swirren: S17o S2i S15i"
+    pts:
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+  - id: 1798658015867
+    date: "Dec 30, 2026, 2:13 PM"
+    game: "301"
+    settings: "double out off"
+    winner: "Swirren"
+    scores:
+      - "Swirren: 0"
+    turns:
+      - "Swirren: S8i S17o S15i"
+      - "Swirren: S14o S9i S6o"
+      - "Swirren: S13i S15o T19"
+      - "Swirren: S18i B25 M"
+      - "Swirren: S3i S13o M"
+      - "Swirren: S19i S4i S14o"
+      - "Swirren: S13i S15i S10i"
+      - "Swirren: D4 D9"
+      - "Swirren: S6o S19i"
+      - "Swirren: D6 S4i"
+      - "Swirren: M D13"
+      - "Swirren: S6o M M"
+      - "Swirren: S17o S6i S1o"
+      - "Swirren: M S3i S4i"
+    pts:
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
