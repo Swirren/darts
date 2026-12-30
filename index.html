@@ -23,7 +23,7 @@ header{display:flex;gap:.6em;flex-wrap:wrap;justify-content:space-between;align-
 .marks{display:grid;grid-template-columns:repeat(7,1fr);font-size:1.3em}
 .marks b{font-size:1.5em;min-height:1.3em;display:block}
 #entry{display:grid;grid-template-columns:repeat(3,1fr);gap:.25em;font-size:clamp(28px,3.2vw,60px);font-weight:700}#entry span{display:flex;align-items:center;justify-content:center;min-width:0;height:2.2em;background:var(--panel);border:3px solid #3c5548;border-radius:8px}#entry .next{border-color:var(--ink)}#entry{padding-top:.55em}#entry span{position:relative}#entry .next::before{content:"";position:absolute;bottom:calc(100% + .15em);left:50%;transform:translateX(-50%);border:.3em solid transparent;border-top:.34em solid var(--ink);border-bottom:0}
-#msg{text-align:center;min-height:1.4em;font-size:1.4em}
+#msg{display:flex;align-items:center;justify-content:center;text-align:center;height:3.6em;line-height:1.2;overflow-y:auto;font-size:1.4em}
 main{display:flex;flex-wrap:wrap;gap:2vw clamp(24px,4vw,90px);align-items:center;justify-content:center;user-select:none}
 main>div{flex:1;min-width:260px;max-width:600px}
 #board{width:min(100%,62vh);min-width:300px}
