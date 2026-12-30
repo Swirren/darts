@@ -95,7 +95,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 .bd{width:6.5em;height:6.5em}#face .bg{fill:#14231d}#face path,#face circle{stroke:#f1e6c8;stroke-width:2}#face path{fill:none}#face path.r,#face circle.r{fill:#d6402f55}#face path.g,#face circle.g{fill:#1f8a5555}#face text{fill:#a9b4a0;font-size:30px;text-anchor:middle;dominant-baseline:central}
 .bd .hit{fill:#ffd23f;stroke:#000;stroke-width:3}.bd .heat{fill:#ff7a00}.bd .dot{fill:#ffe98a;fill-opacity:.6;stroke:#000;stroke-width:1.5}
 #heat{max-width:min(60em,95vw)}#heathead{display:flex;align-items:center;gap:.8em;position:sticky;top:-1em;z-index:2;margin:-1em -1.4em .4em;padding:1em 1.4em .6em;background:var(--panel)}#heathead h2{margin:0}#heathead button{flex:none}#heat>div{display:flex;flex-wrap:wrap;gap:1em;justify-content:center}#heat figure{margin:0;text-align:center;max-width:16em}#heat .bd{width:16em;height:16em}#heat figure:first-child{flex-basis:100%;max-width:100%;border-bottom:1px solid #3c5548;padding-bottom:1em}
-#bsave,#bapply,#wipesave,#onesave{background:var(--green)}#wipe,#wipeyes,#oneyes{background:var(--red)}#wipeask h2,#oneask h2{color:var(--red)}#wipe:disabled{opacity:.35;cursor:default}
+#bsave,#bapply,#wipesave,#onesave,#resetsave{background:var(--green)}#wipe,#wipeyes,#oneyes,#preset,#resetyes{background:var(--red)}#wipeask h2,#oneask h2,#resetask h2{color:var(--red)}#wipe:disabled{opacity:.35;cursor:default}
 #past summary{display:flex;align-items:center;gap:.5em}#past summary .line{flex:1}#past summary button{order:2;flex:none}#past summary .turns,#past summary button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:7.6em;height:2em;margin:0;padding:0;font:inherit;line-height:1;border-width:2px;border-style:solid;border-radius:6px}#past summary button{border-color:#55685d}#past summary button:hover,#past summary button:focus-visible{border-color:var(--ink)}
 #past summary{display:flex}#past summary .line{display:contents}#past summary .mid{margin:0 auto;text-align:center}
 #undoturn{grid-column:1/-1}#pad button:disabled{opacity:.4;cursor:default}
@@ -125,8 +125,8 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 
 <section id="past" hidden></section>
 <dialog id="heat"><span id="heathead"><button data-shut>Close</button><h2>Heatmap</h2></span><div></div></dialog>
-<dialog id="oneask"><h2>Are you sure?</h2><p>This permanently deletes this saved game and its heatmap. Profiles and games won are kept.</p><button data-shut>Cancel</button> <button id="onesave">Back up in Profiles</button> <button id="oneyes">Delete saved game</button></dialog>
-<dialog id="wipeask"><h2>Are you sure?</h2><p>This permanently deletes all saved games and their heatmaps. Profiles and games won are kept.</p><button data-shut>Cancel</button> <button id="wipesave">Back up in Profiles</button> <button id="wipeyes">Delete saved games</button></dialog>
+<dialog id="oneask"><h2>Are you sure?</h2><p>This permanently deletes this saved game, its heatmap and its player statistics, including games won. Profiles are kept.</p><button data-shut>Cancel</button> <button id="onesave">Back up in Profiles</button> <button id="oneyes">Delete saved game</button></dialog>
+<dialog id="wipeask"><h2>Are you sure?</h2><p>This permanently deletes all saved games and their heatmaps. Profiles and player statistics are kept.</p><button data-shut>Cancel</button> <button id="wipesave">Back up in Profiles</button> <button id="wipeyes">Delete saved games</button></dialog>
 <dialog id="info"><h2></h2><div></div><button id="close">Close</button></dialog>
 <dialog id="newask"><h2>Start a new game?</h2><p>Reset names goes back to Player 1, Player 2 and so on. Saved profiles keep their games won.</p><button data-new="keep">Keep names</button> <button data-new="reset">Reset names</button> <button data-new="cancel">Cancel</button></dialog>
 <dialog id="modes"><h2>Gamemode</h2><p class="warn" aria-live="polite"></p><nav id="games" aria-label="Gamemode"></nav><button data-shut>Cancel</button></dialog>
@@ -134,7 +134,8 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 <div id="opts"></div>
 <button data-shut>Done</button></dialog>
 <dialog id="who"><h2>Who’s playing?</h2><div id="list"></div><p><input id="nn" maxlength="14" placeholder="New name" aria-label="New name"> <button data-save>Add player</button></p><button data-shut>Cancel</button></dialog>
-<dialog id="pstats"><h2>Player statistics</h2><div id="pwho"></div><div id="pbody"></div><p><button data-shut>Close</button></p></dialog>
+<dialog id="resetask"><h2>Are you sure?</h2><p></p><button data-shut>Cancel</button> <button id="resetsave">Back up in Profiles</button> <button id="resetyes">Reset statistics</button></dialog>
+<dialog id="pstats"><h2>Player statistics</h2><div id="pwho"></div><div id="pbody"></div><p style="display:flex;justify-content:space-between;gap:.5em"><button data-shut>Close</button> <button id="preset">Reset Statistics</button></p></dialog>
 <dialog id="profs"><h2>Player profiles</h2><div id="stats"></div><p><button id="bsave">Save backup</button> <button id="bload">Restore backup</button><input type="file" id="bfile" accept=".yaml,.yml,.json" hidden></p><p id="bmsg" aria-live="polite"></p><p><button id="bapply" hidden>Replace saved data</button></p><p><button data-shut>Close</button></p></dialog>
 <dialog id="ask"><h2>Undo the last turn?</h2><p></p><button id="keep">Keep it</button> <button id="yes">Undo turn</button></dialog>
 <script>
@@ -216,13 +217,15 @@ function showProfs(){
  $('#stats').innerHTML=list.length?'<table><tr><th></th><th>Name</th><th>Games won</th><th>Played</th><th></th></tr>'+list.map((n,i)=>`<tr><td><button data-stat="${i}" aria-label="Statistics for ${esc(n).replace(/"/g,'&quot;')}" style="padding:.15em .35em"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></button></td><td>${esc(n)}</td><td>${S.prof[n].w}</td><td>${S.prof[n].g}</td><td>${S.names.includes(n)?'Playing now':`<button data-del="${i}">Delete</button>`}</td></tr>`).join('')+'</table>':'<p>No profiles yet. Click a player’s name to add one.</p>';
  if(!$('#profs').open)$('#profs').showModal()}
 // Player statistics are kept in each profile (rec), so they outlast the 30 saved games
-const blankRec=()=>({top:0,sum:0,turns:0,modes:{}});
+const blankRec=()=>({top:0,sum:0,turns:0,bull:0,miss:0,modes:{}});
 // Adds one finished or abandoned game to one player's records
 function addGame(rec,g,name){
  const seat=g.scores.findIndex(x=>x.slice(0,x.lastIndexOf(': '))===name);if(seat<0)return rec;
  const m=rec.modes[g.game]??={played:0,won:0,best:null,note:''},won=g.winner===name,
   mine=progress(g).map((line,i)=>({line,raw:g.turns[i]})).filter(t=>t.raw.slice(0,t.raw.lastIndexOf(': '))===name),
   high=g.game===MODES.high.label,x=high||g.game===MODES[301].label||g.game===MODES[501].label||g.game===MODES.custom.label;
+ for(const t of mine)for(const d of t.raw.slice(t.raw.lastIndexOf(': ')+2).split(' ').map(dart)){
+  if(!d)continue;if(!d.x)rec.miss++;else if(d.n===25&&d.x===2)rec.bull++}
  if(x)for(const t of mine){
   const text=t.raw.slice(t.raw.lastIndexOf(': ')+2),darts=text.split(' ').map(dart),
    total=/\(bust\)$/.test(t.line)?0:/^\d+$/.test(text)?+text:darts.includes(null)?null:darts.reduce((a,d)=>a+d.n*d.x,0);
@@ -235,22 +238,37 @@ function addGame(rec,g,name){
  else if(won&&(m.best===null||mine.length<m.best)){m.best=mine.length;m.note=g.game===MODES.custom.label?g.settings:''}
  return rec}
 // Profiles saved before records existed start from whatever games are still saved
-function fillRecords(){for(const[n,o]of Object.entries(S.prof))o.rec??=(S.past||[]).reduce((r,g)=>addGame(r,g,n),blankRec())}
+function fillRecords(){for(const[n,o]of Object.entries(S.prof)){
+ const all=(S.past||[]).filter(g=>!g.skip?.includes(n)).reduce((r,g)=>addGame(r,g,n),blankRec());
+ if(!o.rec)o.rec=all;else{o.rec.bull??=all.bull;o.rec.miss??=all.miss}}}
+// Takes a deleted game back out of the statistics. Call after it has left S.past
+function removeGame(g){
+ for(const[n,p]of Object.entries(S.prof)){
+  if(g.skip?.includes(n)||!g.scores.some(x=>x.slice(0,x.lastIndexOf(': '))===n))continue;
+  if(g.winner){p.g=Math.max(0,p.g-1);if(g.winner===n)p.w=Math.max(0,p.w-1)}
+  const r=p.rec;if(!r)continue;
+  const d=addGame(blankRec(),g,n),rest=S.past.filter(x=>!x.skip?.includes(n)).reduce((a,x)=>addGame(a,x,n),blankRec()),less=(a,b)=>Math.max(0,a-b);
+  r.bull=less(r.bull,d.bull);r.miss=less(r.miss,d.miss);r.sum=less(r.sum,d.sum);r.turns=less(r.turns,d.turns);
+  if(!r.turns)r.top=0;else if(d.turns&&d.top>=r.top)r.top=rest.top;
+  const m=r.modes[g.game],dm=d.modes[g.game];if(!m||!dm)continue;
+  m.played=less(m.played,dm.played);m.won=less(m.won,dm.won);
+  if(!m.played)delete r.modes[g.game];
+  else if(dm.best!==null&&dm.best===m.best){const o=rest.modes[g.game];m.best=o?.best??null;m.note=o?.note??''}}}
 // Checks the records read from a backup file
 function readRec(r){
  const num=x=>+x||0;
- return{top:num(r.top),sum:num(r.sum),turns:num(r.turns),modes:Object.fromEntries(Object.entries(r.modes||{}).map(([k,m])=>
+ return{...(r.bull!=null&&{bull:num(r.bull),miss:num(r.miss)}),top:num(r.top),sum:num(r.sum),turns:num(r.turns),modes:Object.fromEntries(Object.entries(r.modes||{}).map(([k,m])=>
   [k,{played:num(m.played),won:num(m.won),best:m.best==null?null:num(m.best),note:String(m.note??'')}]))}}
 function showStats(name){
  const list=Object.keys(S.prof);
  $('#pwho').innerHTML=list.map((n,i)=>`<button data-stat="${i}" aria-pressed="${n===name}"${n===name?' class="on"':''}>${esc(n)}</button>`).join(' ');
  if(!name)$('#pbody').innerHTML='<p>No profiles yet. Click a player’s name to add one.</p>';
  else{const p=S.prof[name],r=p.rec||blankRec();
-  $('#pbody').innerHTML=`<p>Games won: <b>${p.w}</b> of ${p.g}<br>Turns thrown: <b>${r.turns}</b><br>Best turn score: <b>${r.turns?r.top:'–'}</b><br>Average per turn: <b>${r.turns?(r.sum/r.turns).toFixed(1):'–'}</b><br>Total sum points: <b>${r.sum}</b></p><table><tr><th>Gamemode</th><th>Won</th><th>Best</th></tr>`+
+  $('#pbody').innerHTML=`<p>Games won: <b>${p.w}</b> of ${p.g}<br>Turns thrown: <b>${r.turns}</b><br>Best turn score: <b>${r.turns?r.top:'–'}</b><br>Average per turn: <b>${r.turns?(r.sum/r.turns).toFixed(1):'–'}</b><br>Total sum points: <b>${r.sum}</b><br># BB50: <b>${r.bull}</b><br># MISS: <b>${r.miss}</b></p><table><tr><th>Gamemode</th><th>Won</th><th>Best</th></tr>`+
   Object.values(MODES).map(m=>{const d=r.modes[m.label],points=m===MODES.high||m===MODES.shanghai;
    return `<tr><td>${m.label}</td><td>${d?.played?d.won+' of '+d.played:'–'}</td><td>${d&&d.best!==null?d.best+(points?' points':d.best===1?' turn':' turns'):'–'}${d?.note?sub(esc(d.note)):''}</td></tr>`}).join('')+
   '</table>'+sub('Turn statistics cover 301, 501, Custom to 0, and High Score.')}
- if(!$('#pstats').open)$('#pstats').showModal()}
+ const reset=$('#preset');reset.hidden=!name;reset.dataset.who=name||''; if(!$('#pstats').open)$('#pstats').showModal()}
 $('#games').innerHTML=Object.entries(MODES).map(([g,m])=>`<button data-game="${g}">${m.label}</button>`).join('');
 $('#opts').innerHTML=Object.entries(SETTINGS).map(([k,o])=>`<div class="row" data-set="${k}">`+(
  o.type==='toggle'?`<button role="switch" data-opt="${k}">${o.label}</button>`:
@@ -332,7 +350,7 @@ function readBackup(text){
   prof=v.profiles??v.prof,past=v.games??v.past,str=x=>String(x??''),list=x=>Array.isArray(x)?x.map(str):[];
  if(v.app!=='darts'||!prof||!Array.isArray(past))throw 0;
  return{prof:Object.fromEntries(Object.entries(prof).map(([n,o])=>[n,{w:+(o.won??o.w)||0,g:+(o.played??o.g)||0,...(o.records&&{rec:readRec(o.records)})}])),
-  past:past.slice(0,30).map(g=>({date:str(g.date),game:str(g.game),settings:str(g.settings),winner:str(g.winner),scores:list(g.scores),turns:list(g.turns),pts:list(g.pts)}))}}
+  past:past.slice(0,30).map(g=>({date:str(g.date),game:str(g.game),settings:str(g.settings),winner:str(g.winner),scores:list(g.scores),turns:list(g.turns),pts:list(g.pts),skip:list(g.skip)}))}}
 function applyBackup(){
  if(!pending)return;
  S.prof=pending.prof;S.past=pending.past;pending=null;
@@ -393,7 +411,12 @@ function showHeat(g){
  $('#heat div').innerHTML=heatBoard('Everyone',all)+names.map(n=>heatBoard(n,all.filter(o=>o.name===n))).join('');
  $('#heat').showModal();$('#heat').scrollTop=0}
 function showPast(){
- $('#past').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><g id="face">'+face()+'</g></defs></svg><h2>Past games</h2><p><button data-tab>Back to game</button></p>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button><button data-gone="${j}" aria-label="Delete this game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span class="turns">Show Turns</span></summary><p>${g.scores.map(esc).join('<br>')}</p><ol>${progress(g).map((t,i)=>'<li>'+esc(t)+'<br>'+turnBoard(g,i)+'</li>').join('')}</ol></details>`).join('')||'<p>No past games yet.</p>')+`<p>A game is saved here when you start the next one.</p><p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
+ $('#past').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><g id="face">'+face()+'</g></defs></svg><h2>Past games</h2><p><button data-tab>Back to game</button></p>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button><button data-gone="${j}" aria-label="Delete this game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span class="turns">Show Turns</span></summary><p>${g.scores.map(esc).join('<br>')}</p><ol data-turns="${j}"></ol></details>`).join('')||'<p>No past games yet.</p>')+`<p>A game is saved here when you start the next one.</p><p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
+// A game's turns and boards are built the first time it is opened ('toggle' does not bubble, so capture it)
+$('#past').addEventListener('toggle',e=>{const list=e.target.open&&e.target.querySelector('ol[data-turns]');
+ if(!list||list.childElementCount)return;
+ const g=S.past[list.dataset.turns];
+ list.innerHTML=progress(g).map((t,i)=>'<li>'+esc(t)+'<br>'+turnBoard(g,i)+'</li>').join('')},true);
 // Three boxes, one per dart
 function boxes(won){
  const text=buf.trim(),w=text?text.split(/\s+/):[];
@@ -472,10 +495,18 @@ document.addEventListener('click',e=>{
  if(b.dataset.tab!==undefined){const open=$('#past').hidden;$('#past').hidden=!open;['#players','main'].forEach(q=>$(q).hidden=open);if(open)showPast();return}
  if(b.dataset.heat!==undefined)return showHeat(S.past[b.dataset.heat]);
  if(b.dataset.gone!==undefined){doomed=S.past[b.dataset.gone];return $('#oneask').showModal()}
- if(b.id==='oneyes'){$('#oneask').close();S.past=S.past.filter(g=>g!==doomed);save();return showPast()}
+ if(b.id==='oneyes'){$('#oneask').close();if(S.past.includes(doomed)){S.past=S.past.filter(g=>g!==doomed);removeGame(doomed)}save();return showPast()}
  if(b.id==='wipe')return $('#wipeask').showModal();
  if(b.id==='wipesave'||b.id==='onesave'){$('#wipeask').close();$('#oneask').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
  if(b.id==='wipeyes'){$('#wipeask').close();S.past=[];save();return showPast()}
+ if(b.id==='preset'){$('#resetyes').dataset.who=b.dataset.who;
+  $('#resetask p').textContent='This permanently resets all statistics for '+b.dataset.who+' to zero, including games won. The profile and saved games are kept.';
+  return $('#resetask').showModal()}
+ if(b.id==='resetsave'){$('#resetask').close();$('#pstats').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
+ if(b.id==='resetyes'){const n=b.dataset.who;$('#resetask').close();
+  Object.assign(S.prof[n],{w:0,g:0,rec:blankRec()});
+  for(const g of S.past||[])(g.skip??=[]).push(n); // deleting these later must not subtract them again
+  save();if($('#profs').open)showProfs();return showStats(n)}
  if(b.id==='close')return $('#info').close();
  if(b.id==='keep')return $('#ask').close();
  if(b.id==='yes'){$('#ask').close();S.turns.pop();buf=note='';return render()}
@@ -529,7 +560,7 @@ $('#bfile').onchange=async e=>{
  $('#bapply').hidden=!pending};
 $('#nn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sit($('#nn').value)}};
 document.addEventListener('keydown',e=>{
- if(!$('#past').hidden||$('#info').open||$('#ask').open||$('#newask').open||$('#who').open||$('#modes').open||$('#sets').open||$('#profs').open||$('#pstats').open||e.target.tagName==='INPUT'||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z'||e.altKey)return;
+ if(!$('#past').hidden||$('#info').open||$('#ask').open||$('#newask').open||$('#who').open||$('#modes').open||$('#sets').open||$('#profs').open||$('#pstats').open||$('#resetask').open||e.target.tagName==='INPUT'||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z'||e.altKey)return;
  const k=e.key;
  if((e.ctrlKey||e.metaKey)){e.preventDefault();undo();render()}
  else if(k==='Enter'){e.preventDefault();press('enter')}
