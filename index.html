@@ -22,7 +22,7 @@ header{display:flex;gap:.6em;flex-wrap:wrap;justify-content:space-between;align-
 .sub{color:var(--dim)}
 .marks{display:grid;grid-template-columns:repeat(7,1fr);font-size:1.3em}
 .marks b{font-size:1.5em;min-height:1.3em;display:block}
-#entry{display:grid;grid-template-columns:repeat(3,1fr);gap:.25em;font-size:clamp(28px,3.2vw,60px);font-weight:700}#entry span{display:flex;align-items:center;justify-content:center;min-width:0;height:2.2em;background:var(--panel);border:3px solid #3c5548;border-radius:8px}#entry .next{border-color:var(--ink)}#entry{padding-top:.55em}#entry span{position:relative}#entry .next::before{content:"";position:absolute;bottom:calc(100% + .15em);left:50%;transform:translateX(-50%);border:.3em solid transparent;border-top:.34em solid var(--ink);border-bottom:0}
+#entry{display:grid;grid-template-columns:repeat(3,1fr);gap:.25em;font-size:clamp(28px,3.2vw,60px);font-weight:700}#entry span{display:flex;align-items:center;justify-content:center;min-width:0;height:2.2em;background:var(--panel);border:3px solid #3c5548;border-radius:8px}#entry .ghost{font-style:normal;font-weight:400;opacity:.3}#entry .next{border-color:var(--ink)}#entry{padding-top:.55em}#entry span{position:relative}#entry .next::before{content:"";position:absolute;bottom:calc(100% + .15em);left:50%;transform:translateX(-50%);border:.3em solid transparent;border-top:.34em solid var(--ink);border-bottom:0}
 #msg{display:flex;align-items:center;justify-content:center;text-align:center;height:3.6em;line-height:1.2;overflow-y:auto;font-size:1.4em}
 main{display:flex;flex-wrap:wrap;gap:2vw clamp(24px,4vw,90px);align-items:center;justify-content:center;user-select:none}
 main>div{flex:1;min-width:260px;max-width:600px}
@@ -99,7 +99,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 #past summary{display:flex;align-items:center;gap:.5em}#past summary .line{flex:1}#past summary button{order:2;flex:none}#past summary .turns,#past summary button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:7.6em;height:2em;margin:0;padding:0;font:inherit;line-height:1;border-width:2px;border-style:solid;border-radius:6px}#past summary button{border-color:#55685d}#past summary button:hover,#past summary button:focus-visible{border-color:var(--ink)}
 #past summary{display:flex}#past summary .line{display:contents}#past summary .mid{margin:0 auto;text-align:center}
 #undoturn{grid-column:1/-1}#pad button:disabled{opacity:.4;cursor:default}
-/* phones: no side padding reserved, and the header buttons wrap and stay centred */
+/* phones: no side padding reserved, and the header buttons wrap and stay centerd */
 @media (max-width:800px){header>.tools{padding:0;min-height:0}header>.grp:not(.tools){flex-wrap:wrap}#view{position:static;flex-wrap:wrap;justify-content:center}#vp{font-size:.65em;left:0;right:0;width:max-content;max-width:100%;margin:0 auto}#vp #side{width:8em}}
 #past summary button[data-gone]{order:3;width:2em;background:var(--red)}#past summary button[data-gone] svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;pointer-events:none}
 @media (max-width:800px){#past summary{flex-wrap:wrap;justify-content:center}#past summary .mid{width:100%}}
@@ -156,7 +156,7 @@ const tn=n=>n>20?'Bull':n;
    Menu order follows MODES, except that number keys always come first. */
 const SETTINGS={
  dbl:{type:'toggle',label:'Double out',def:false,summary:v=>'double out '+(v?'on':'off'),
-  help:'<p>With double out on, your last dart must land on a double or the centre bull (50), taking you to exactly 0. For example, on 32 you need double 16.</p><p>With it off, any dart that takes you to exactly 0 wins.</p>'},
+  help:'<p>With double out on, your last dart must land on a double or the center bull (50), taking you to exactly 0. For example, on 32 you need double 16.</p><p>With it off, any dart that takes you to exactly 0 wins.</p>'},
  rounds:{type:'stepper',label:'Rounds',def:8,min:1,max:20,summary:v=>v+(v===1?' round':' rounds')},
  target:{type:'number',label:'Starting number',def:701,min:2,max:9999,summary:v=>'start at '+v}};
 const sub=text=>`<div class="sub">${text}</div>`;
@@ -165,7 +165,7 @@ const x01=(label,start,settings)=>({label,settings,start,
   if(left<0||(S.dbl&&(left===1||(left===0&&t.lastX&&t.lastX!==2)))){p.last+=' (bust)';return false}
   p.score=left;return !left},
  note(p,g){const out=g.isTurn&&checkout(p.score);return `<div>${out?'Checkout: '+out:'&nbsp;'}</div>`},
- rules:()=>'<p>Each player starts on '+start()+' and subtracts what they score. The first to reach exactly 0 wins.</p><p>Going below 0 is a bust: that turn does not count.</p>'});
+ rules:()=>'<p>Each player starts '+(settings.includes('target')?'at the set number':'on '+start())+' and subtracts what they score. The first to reach exactly 0 wins.</p><p>Going below 0 is a bust: that turn does not count.</p>'});
 const MODES={
  301:x01('301',()=>301,['dbl']),
  501:x01('501',()=>501,['dbl']),
@@ -373,12 +373,13 @@ function progress(g){
  const P=g.scores.map(()=>({score:M.start(),marks:{},last:''}));
  const show=p=>(M.result?.(p)??p.score)+(M===MODES.cricket?` (${Object.values(p.marks).reduce((a,n)=>a+n,0)} marks)`:'');
  const out=g.turns.map((line,i)=>{
-  const text=line.slice(line.lastIndexOf(': ')+2),cur=i%P.length,p=P[cur],before=show(p);
+  const text=line.slice(line.lastIndexOf(': ')+2),cur=i%P.length,p=P[cur],before=show(p),was=p.score;
   const darts=text.toLowerCase().split(' ').map(dart),total=/^\d+$/.test(text)?+text:null;
   if(total===null&&darts.includes(null))return neatLine(line);
   p.last='';
   M.turn(p,{text,darts:darts.filter(Boolean),total:total??darts.reduce((a,d)=>a+d.n*d.x,0),lastX:total===null?darts[darts.length-1].x:undefined},{P,cur,round:Math.floor(i/P.length)+1});
-  return `${neatLine(line)} | ${before} → ${show(p)}${p.last}`});
+  const diff=p.score-was;
+  return `${neatLine(line)} | ${before} → ${show(p)}${p.last} (${diff>0?'+':diff<0?'−':''}${Math.abs(diff)})`});
  Object.assign(S,keep);return out}
 const ring=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)];
 const wedge=(n,i,o)=>{const a=(ORDER.indexOf(n)-.5)*Math.PI/10,b=a+Math.PI/10;return `M${ring(o,a)}A${o} ${o} 0 0 1 ${ring(o,b)}L${ring(i,b)}A${i} ${i} 0 0 0 ${ring(i,a)}Z`};
@@ -398,7 +399,7 @@ function spots(g,i){
 const face=()=>'<circle r="183" class="bg"/>'+ORDER.map((n,i)=>['s','t','d'].map(t=>[t,BANDS[t]]).map(([t,l])=>l.map(([a,b])=>`<path class="${t==='s'?'':i%2?'g':'r'}" d="${wedge(n,a,b)}"/>`).join('')).join('')+`<text x="${ring(204,i*Math.PI/10)[0]}" y="${ring(204,i*Math.PI/10)[1]}">${n}</text>`).join('')+'<circle r="34" class="g"/><circle r="15" class="r"/>';
 const mini=(list,extra='')=>`<svg class="bd" viewBox="-225 -225 450 450"><use href="#face"/>${extra}${list}</svg>`;
 const turnBoard=(g,i)=>{const h=spots(g,i);return h.length||!/: \d+$/.test(g.turns[i])?mini(h.map(o=>`<circle class="hit" cx="${o.x}" cy="${o.y}" r="13"><title>Dart ${o.k+1}: ${o.key}</title></circle>`).join('')):''};
-function heatBoard(title,list){
+function heatBoard(title,list,misses){
  const count={},area={};
  for(const o of list){count[o.key]=(count[o.key]||0)+1;area[o.key]=o}
  const max=Math.max(1,...Object.values(count));
@@ -406,14 +407,15 @@ function heatBoard(title,list){
   if(n===25)return x===2?`<circle class="heat" r="15" opacity="${op}">${tip}</circle>`:`<path class="heat" fill-rule="evenodd" opacity="${op}" d="M-34 0a34 34 0 1 0 68 0a34 34 0 1 0-68 0M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0">${tip}</path>`;
   return BANDS[band].map(([a,b])=>`<path class="heat" opacity="${op}" d="${wedge(n,a,b)}">${tip}</path>`).join('')}).join('');
  const top=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,c])=>k+' ×'+c).join(', ');
- return `<figure><figcaption>${esc(title)}: ${list.length} hits</figcaption>${mini(list.map(o=>`<circle class="dot" cx="${o.x}" cy="${o.y}" r="7"/>`).join(''),fill)}<div class="sub">${top||'No darts to show'}</div></figure>`}
+ return `<figure><figcaption>${esc(title)}: ${list.length} hits</figcaption>${mini(list.map(o=>`<circle class="dot" cx="${o.x}" cy="${o.y}" r="7"/>`).join(''),fill)}<div class="sub">${[top,'M ×'+misses].filter(Boolean).join(', ')}</div></figure>`}
 // show the saved date and time with the time first
 const when=d=>d.replace(/^(.*?)(?:,| at) (\d{1,2}[:.]\d\d.*)$/,'$2, $1');
 function showHeat(g){
  $('#heat h2').innerHTML=`Heatmap: <span class="sub">${esc(when(g.date))}</span> [${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}`;
  const all=g.turns.flatMap((line,i)=>spots(g,i).map(o=>({...o,name:line.slice(0,line.lastIndexOf(': '))})));
  const names=g.scores.map(l=>l.slice(0,l.lastIndexOf(': '))); // seating order, including anyone yet to throw
- $('#heat div').innerHTML=heatBoard('Everyone',all)+names.map(n=>heatBoard(n,all.filter(o=>o.name===n))).join('');
+ const missed=g.turns.flatMap(line=>{const i=line.lastIndexOf(': ');return line.slice(i+2).split(' ').filter(w=>dart(w)?.x===0).map(()=>line.slice(0,i))});
+ $('#heat div').innerHTML=heatBoard('Everyone',all,missed.length)+names.map(n=>heatBoard(n,all.filter(o=>o.name===n),missed.filter(m=>m===n).length)).join('');
  $('#heat').showModal();$('#heat').scrollTop=0}
 function showPast(){
  shown=S.past;
@@ -424,11 +426,14 @@ $('#past').addEventListener('toggle',e=>{const list=e.target.open&&e.target.quer
  const g=S.past[list.dataset.turns];
  list.innerHTML=progress(g).map((t,i)=>'<li>'+esc(t)+'<br>'+turnBoard(g,i)+'</li>').join('')},true);
 // Three boxes, one per dart
-function boxes(won){
+function boxes(won,score){
  const text=buf.trim(),w=text?text.split(/\s+/):[];
  const next=won>=0?-1:!text||buf.endsWith(' ')?w.length:w.length-1;
+ // faint hint: what is still needed to check out, after the darts already entered
+ const d=w.map(dart),left=score&&!d.includes(null)?score-d.reduce((a,o)=>a+o.n*o.x,0):0;
  return [0,1,2].map(i=>{const t=i<2?w[i]||'':w.slice(2).join(' ');
-  return `<span class="${i===next?'next':''}">${{m:'MISS'}[t]||neat(t)}</span>`}).join('')}
+  const hint=i===next&&!t&&left>=(S.dbl?2:1)?`<i class="ghost">${left}</i>`:'';
+  return `<span class="${i===next?'next':''}">${{m:'MISS'}[t]||neat(t)||hint}</span>`}).join('')}
 function render(){
  sync();
  if(!$('#past').hidden&&shown!==S.past)showPast();
@@ -440,7 +445,7 @@ function render(){
   return `<div class="p ${i===won?'win':i===cur&&won<0?'turn':''}"><div class="name" data-name="${i}"></div><div class="sub">Games won: ${has(S.names[i])?S.prof[S.names[i]].w:S.wins[i]}</div><div class="gap" aria-hidden="true">${mid}</div><div class="score">${mode().show?.(p)??p.score}</div>`+mid+
   `<div class="sub">Last: ${p.last||'none'}</div></div>`}).join('');
  document.querySelectorAll('[data-name]').forEach(e=>e.textContent=S.names[e.dataset.name]);
- $('#entry').innerHTML=boxes(won);
+ $('#entry').innerHTML=boxes(won,won<0&&mode().note(P[cur],{won,round,isTurn:true}).includes('Checkout:')?P[cur].score:0);
  $('#undoturn').disabled=!S.turns.length||!!buf.trim();
  $('#pad [data-k=del]').disabled=!buf.trim();
  $('#msg').textContent=won>=0?S.names[won]+' wins the game! Press Enter for the next one.':note;
@@ -511,7 +516,7 @@ function press(k){
   if(k.length>1){if(buf.trim()&&buf.trim().split(/\s+/).length>=3){note='That is 3 darts. Press Enter turn.';return render()}if(buf&&!buf.endsWith(' '))buf+=' '}
   buf+=k;note=''}
  render()}
-const basics='<p><b>Board terms.</b> A turn is 3 darts. The thin outer ring is a double (2×) and the thin inner ring is a triple (3×). The outer bull is 25 and the centre is 50 (double bull).</p>';
+const basics='<p><b>Board terms.</b> A turn is 3 darts. The thin outer ring is a double (2×) and the thin inner ring is a triple (3×). The outer bull is 25 and the center is 50 (double bull).</p>';
 function info(what){
  const o=SETTINGS[what];
  $('#info h2').textContent=(o||mode()).label;
