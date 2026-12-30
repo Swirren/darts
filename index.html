@@ -99,6 +99,8 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 #past summary{display:flex;align-items:center;gap:.5em}#past summary .line{flex:1}#past summary button{order:2;flex:none}#past summary::after,#past summary button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:7.6em;height:2em;margin:0;padding:0;font:inherit;line-height:1;border-width:2px;border-style:solid;border-radius:6px}#past summary button{border-color:#55685d}#past summary button:hover,#past summary button:focus-visible{border-color:var(--ink)}
 #past summary{display:flex}#past summary .line{display:contents}#past summary .mid{margin:0 auto;text-align:center}
 #undoturn{grid-column:1/-1}#pad button:disabled{opacity:.4;cursor:default}
+/* phones: no side padding reserved, and the header buttons wrap and stay centred */
+@media (max-width:800px){header>.tools{padding:0;min-height:0}header>.grp:not(.tools){flex-wrap:wrap}#view{position:static;flex-wrap:wrap;justify-content:center}#vp{font-size:.65em;left:0;right:0;width:max-content;max-width:100%;margin:0 auto}#vp #side{width:8em}}
 </style></head><body>
 <header>
 <div class="grp"><button id="new">New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
