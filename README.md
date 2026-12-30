@@ -1,2 +1,2 @@
 # darts
-A Claude-generated darts scoring tool
+A Claude-generated darts scoring tool. Includes gamemodes, player profiles, previous games, heatmaps, and more
