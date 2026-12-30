@@ -36,7 +36,7 @@ dialog{background:var(--panel);color:var(--ink);border:2px solid var(--ink);bord
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 .4em}
 aside{width:min(100%,320px);height:60vh;overflow-y:auto;background:var(--panel);border-radius:8px;padding:0 .8em}
 aside h3{margin:.5em 0}#feed{list-style:none;margin:0;padding:0}#feed li,#past li{padding:.25em 0;border-top:1px solid #3c5548}
-#past{max-width:50em;margin:1em auto}#past details{background:var(--panel);border-radius:8px;padding:.6em 1em;margin-bottom:.5em}#past summary{cursor:pointer}#past summary{list-style:none}#past summary::-webkit-details-marker{display:none}#past summary::after{order:1;content:"\25B8  Show Turns";white-space:pre;display:inline-block;border:2px solid #55685d;border-radius:6px;padding:.1em .5em;white-space:pre;flex:none}#past details[open]>summary::after{content:"\25BE  Show Turns"}#past summary:hover::after,#past summary:focus-visible::after{border-color:var(--ink)}
+#past{max-width:50em;margin:1em auto}#past details{background:var(--panel);border-radius:8px;padding:.6em 1em;margin-bottom:.5em}#past summary{cursor:pointer}#past summary{list-style:none}#past summary::-webkit-details-marker{display:none}#past summary .turns{order:1;white-space:pre;display:inline-block;border:2px solid #55685d;border-radius:6px;padding:.1em .5em;white-space:pre;flex:none}#past details[open] .turns::before{content:"\25BE  "}#past summary .turns:hover,#past summary:focus-visible .turns{border-color:var(--ink)}
 [hidden]{display:none!important}
 .name::after{content:"\270E";margin-left:.35em;font-size:.7em;color:var(--dim)}.name:hover::after{color:var(--ink)}.name:has(input)::after{content:none}
 header{flex-direction:column-reverse!important}header>*{justify-content:center}header>.grp{margin:0;flex-wrap:wrap}
@@ -95,12 +95,17 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 .bd{width:6.5em;height:6.5em}#face .bg{fill:#14231d}#face path,#face circle{stroke:#f1e6c8;stroke-width:2}#face path{fill:none}#face path.r,#face circle.r{fill:#d6402f55}#face path.g,#face circle.g{fill:#1f8a5555}#face text{fill:#a9b4a0;font-size:30px;text-anchor:middle;dominant-baseline:central}
 .bd .hit{fill:#ffd23f;stroke:#000;stroke-width:3}.bd .heat{fill:#ff7a00}.bd .dot{fill:#ffe98a;fill-opacity:.6;stroke:#000;stroke-width:1.5}
 #heat{max-width:min(60em,95vw)}#heathead{display:flex;align-items:center;gap:.8em;position:sticky;top:-1em;z-index:2;margin:-1em -1.4em .4em;padding:1em 1.4em .6em;background:var(--panel)}#heathead h2{margin:0}#heathead button{flex:none}#heat>div{display:flex;flex-wrap:wrap;gap:1em;justify-content:center}#heat figure{margin:0;text-align:center;max-width:16em}#heat .bd{width:16em;height:16em}#heat figure:first-child{flex-basis:100%;max-width:100%;border-bottom:1px solid #3c5548;padding-bottom:1em}
-#bsave,#bapply,#wipesave{background:var(--green)}#wipe,#wipeyes{background:var(--red)}#wipeask h2{color:var(--red)}#wipe:disabled{opacity:.35;cursor:default}
-#past summary{display:flex;align-items:center;gap:.5em}#past summary .line{flex:1}#past summary button{order:2;flex:none}#past summary::after,#past summary button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:7.6em;height:2em;margin:0;padding:0;font:inherit;line-height:1;border-width:2px;border-style:solid;border-radius:6px}#past summary button{border-color:#55685d}#past summary button:hover,#past summary button:focus-visible{border-color:var(--ink)}
+#bsave,#bapply,#wipesave,#onesave{background:var(--green)}#wipe,#wipeyes,#oneyes{background:var(--red)}#wipeask h2,#oneask h2{color:var(--red)}#wipe:disabled{opacity:.35;cursor:default}
+#past summary{display:flex;align-items:center;gap:.5em}#past summary .line{flex:1}#past summary button{order:2;flex:none}#past summary .turns,#past summary button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:7.6em;height:2em;margin:0;padding:0;font:inherit;line-height:1;border-width:2px;border-style:solid;border-radius:6px}#past summary button{border-color:#55685d}#past summary button:hover,#past summary button:focus-visible{border-color:var(--ink)}
 #past summary{display:flex}#past summary .line{display:contents}#past summary .mid{margin:0 auto;text-align:center}
 #undoturn{grid-column:1/-1}#pad button:disabled{opacity:.4;cursor:default}
 /* phones: no side padding reserved, and the header buttons wrap and stay centred */
 @media (max-width:800px){header>.tools{padding:0;min-height:0}header>.grp:not(.tools){flex-wrap:wrap}#view{position:static;flex-wrap:wrap;justify-content:center}#vp{font-size:.65em;left:0;right:0;width:max-content;max-width:100%;margin:0 auto}#vp #side{width:8em}}
+#past summary button[data-gone]{order:3;width:2em;background:var(--red)}#past summary button[data-gone] svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;pointer-events:none}
+@media (max-width:800px){#past summary{flex-wrap:wrap;justify-content:center}#past summary .mid{width:100%}}
+/* the whole card header is clickable, edge to edge */
+#past details{padding:0}#past summary{padding:.6em 1em}#past details>:not(summary){margin-left:1em;margin-right:1em}#past details[open]{padding-bottom:.1em}
+#past summary .turns::before{content:"\25B8  "}#past summary{border-radius:8px}#past summary:hover,#past summary:focus-visible{background:#35533f}#past summary .turns{border:0}#past details .turns::before,#past details[open] summary .turns::before{content:"\25B8";margin-right:.6em;transition:transform .15s}#past details[open] summary .turns::before,#past summary .turns:hover::before{transform:rotate(90deg)}
 </style></head><body>
 <header>
 <div class="grp"><button id="new">New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -116,6 +121,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 
 <section id="past" hidden></section>
 <dialog id="heat"><span id="heathead"><button data-shut>Close</button><h2>Heatmap</h2></span><div></div></dialog>
+<dialog id="oneask"><h2>Are you sure?</h2><p>This permanently deletes this saved game and its heatmap. Profiles and games won are kept.</p><button data-shut>Cancel</button> <button id="onesave">Back up in Profiles</button> <button id="oneyes">Delete saved game</button></dialog>
 <dialog id="wipeask"><h2>Are you sure?</h2><p>This permanently deletes all saved games and their heatmaps. Profiles and games won are kept.</p><button data-shut>Cancel</button> <button id="wipesave">Back up in Profiles</button> <button id="wipeyes">Delete saved games</button></dialog>
 <dialog id="info"><h2></h2><div></div><button id="close">Close</button></dialog>
 <dialog id="newask"><h2>Start a new game?</h2><p>Reset names goes back to Player 1, Player 2 and so on. Saved profiles keep their games won.</p><button data-new="keep">Keep names</button> <button data-new="reset">Reset names</button> <button data-new="cancel">Cancel</button></dialog>
@@ -345,7 +351,7 @@ function showHeat(g){
  $('#heat div').innerHTML=heatBoard('Everyone',all)+names.map(n=>heatBoard(n,all.filter(o=>o.name===n))).join('');
  $('#heat').showModal();$('#heat').scrollTop=0}
 function showPast(){
- $('#past').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><g id="face">'+face()+'</g></defs></svg><h2>Past games</h2><p><button data-tab>Back to game</button></p>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button></summary><p>${g.scores.map(esc).join('<br>')}</p><ol>${progress(g).map((t,i)=>'<li>'+esc(t)+'<br>'+turnBoard(g,i)+'</li>').join('')}</ol></details>`).join('')||'<p>No past games yet.</p>')+`<p>A game is saved here when you start the next one.</p><p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
+ $('#past').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><g id="face">'+face()+'</g></defs></svg><h2>Past games</h2><p><button data-tab>Back to game</button></p>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button><button data-gone="${j}" aria-label="Delete this game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span class="turns">Show Turns</span></summary><p>${g.scores.map(esc).join('<br>')}</p><ol>${progress(g).map((t,i)=>'<li>'+esc(t)+'<br>'+turnBoard(g,i)+'</li>').join('')}</ol></details>`).join('')||'<p>No past games yet.</p>')+`<p>A game is saved here when you start the next one.</p><p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
 // Three boxes, one per dart
 function boxes(won){
  const text=buf.trim(),w=text?text.split(/\s+/):[];
@@ -417,12 +423,15 @@ function info(what){
  $('#info h2').textContent=(o||mode()).label;
  $('#info div').innerHTML=(o?o.help:mode().rules())+basics;
  $('#info').showModal()}
+let doomed; // the past game waiting for delete confirmation
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,[data-name],[data-k]');if(!b)return;b.blur();
  if(b.dataset.tab!==undefined){const open=$('#past').hidden;$('#past').hidden=!open;['#players','main'].forEach(q=>$(q).hidden=open);if(open)showPast();return}
  if(b.dataset.heat!==undefined)return showHeat(S.past[b.dataset.heat]);
+ if(b.dataset.gone!==undefined){doomed=S.past[b.dataset.gone];return $('#oneask').showModal()}
+ if(b.id==='oneyes'){$('#oneask').close();S.past=S.past.filter(g=>g!==doomed);save();return showPast()}
  if(b.id==='wipe')return $('#wipeask').showModal();
- if(b.id==='wipesave'){$('#wipeask').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
+ if(b.id==='wipesave'||b.id==='onesave'){$('#wipeask').close();$('#oneask').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
  if(b.id==='wipeyes'){$('#wipeask').close();S.past=[];save();return showPast()}
  if(b.id==='close')return $('#info').close();
  if(b.id==='keep')return $('#ask').close();
