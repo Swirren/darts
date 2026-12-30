@@ -111,6 +111,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 @media (max-width:500px){#stats{font-size:.8em}#stats td,#stats th{padding-left:.15em;padding-right:.15em}#stats td:nth-child(2){overflow-wrap:anywhere}#stats button[data-del]{padding:.2em .4em}}
 #pstats{width:min(28em,92vw);box-sizing:border-box;margin-top:5vh;margin-bottom:auto}#pstats table{table-layout:fixed}#pstats th:first-child{width:45%}#pstats th:nth-child(2){width:20%}
 #savewarn{color:var(--ink);background:var(--red);border-radius:6px;padding:.3em .6em;position:fixed;left:1vw;right:1vw;bottom:calc(1vw + env(safe-area-inset-bottom,0px));z-index:30;text-align:center}
+.p.win{background:var(--green);border-color:#ffd23f}.p.win .sub{color:var(--ink)}
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -436,7 +437,7 @@ function render(){
  $('#players').innerHTML=P.map((p,i)=>{
   // the line under the score, repeated invisibly above it so both gaps match
   const mid=mode().note(p,{won,round,isTurn:i===cur&&won<0});
-  return `<div class="p ${i===cur&&won<0?'turn':''}"><div class="name" data-name="${i}"></div><div class="sub">Games won: ${has(S.names[i])?S.prof[S.names[i]].w:S.wins[i]}</div><div class="gap" aria-hidden="true">${mid}</div><div class="score">${mode().show?.(p)??p.score}</div>`+mid+
+  return `<div class="p ${i===won?'win':i===cur&&won<0?'turn':''}"><div class="name" data-name="${i}"></div><div class="sub">Games won: ${has(S.names[i])?S.prof[S.names[i]].w:S.wins[i]}</div><div class="gap" aria-hidden="true">${mid}</div><div class="score">${mode().show?.(p)??p.score}</div>`+mid+
   `<div class="sub">Last: ${p.last||'none'}</div></div>`}).join('');
  document.querySelectorAll('[data-name]').forEach(e=>e.textContent=S.names[e.dataset.name]);
  $('#entry').innerHTML=boxes(won);
