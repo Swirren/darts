@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dart scoreboard</title>
+<meta name="claude:search" content="A big-screen darts scoreboard for 501, 301 and Cricket. Players enter turns by clicking the dartboard, with undo, bust handling and checkout suggestions. Designed for a TV next to a dartboard.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--bg:#14231d;--panel:#1d3229;--ink:#f1e6c8;--dim:#a9b4a0;--red:#d6402f;--green:#1f8a55;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 clamp(18px,1.6vw,30px) "Barlow Condensed","Arial Narrow",sans-serif;padding:1vw}
+button{font:inherit;color:var(--ink);background:var(--panel);border:2px solid #3c5548;border-radius:6px;padding:.3em .7em;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--ink)}
+.on{background:var(--green)}
+header{display:flex;gap:.6em;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:.85em}
+.tools{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}.tools button{background:none}
+.grp{display:flex;gap:.3em;align-items:center;margin-right:.6em;color:var(--dim)}
+#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1vw;margin:1vw 0}
+.p{background:var(--panel);border-top:10px solid transparent;padding:.4em .8em;text-align:center}
+.p.turn{border-color:var(--red);background:#294638}
+.name{font-size:1.8em;cursor:pointer}
+.score{font-weight:700;font-size:clamp(70px,min(12vw,18vh),240px);line-height:1;font-variant-numeric:tabular-nums}
+.sub{color:var(--dim)}
+.marks{display:grid;grid-template-columns:repeat(7,1fr);font-size:1.3em}
+.marks b{font-size:1.5em;min-height:1.3em;display:block}
+#entry{display:grid;grid-template-columns:repeat(3,1fr);gap:.25em;font-size:clamp(28px,3.2vw,60px);font-weight:700}#entry span{display:flex;align-items:center;justify-content:center;min-width:0;height:2.2em;background:var(--panel);border:3px solid #3c5548;border-radius:8px}#entry .next{border-color:var(--ink)}#entry{padding-top:.55em}#entry span{position:relative}#entry .next::before{content:"";position:absolute;bottom:calc(100% + .15em);left:50%;transform:translateX(-50%);border:.3em solid transparent;border-top:.34em solid var(--ink);border-bottom:0}
+#msg{text-align:center;min-height:1.4em;font-size:1.4em}
+main{display:flex;flex-wrap:wrap;gap:2vw clamp(24px,4vw,90px);align-items:center;justify-content:center;user-select:none}
+main>div{flex:1;min-width:260px;max-width:600px}
+#board{width:min(100%,62vh);min-width:300px}
+#board path,#board circle{fill:transparent;stroke:var(--ink);stroke-width:1.2;cursor:pointer}
+#board .r{fill:#d6402f66}#board .g{fill:#1f8a5566}#board .live{fill:#f1e6c830}#board .r.live{fill:var(--red)}#board .g.live{fill:var(--green)}
+#board [data-k]:hover{fill:#f1e6c8aa}
+#board text{fill:var(--dim);font-size:24px;text-anchor:middle;dominant-baseline:central}#board text.live{fill:var(--ink);font-weight:700}
+#pad{display:grid;grid-template-columns:1fr 1fr;gap:.5em;font-size:1.4em;margin-top:.4em}#pad [data-k=enter]{grid-column:1/-1;background:var(--green);padding:.6em}
+dialog{background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:10px;max-width:min(34em,92vw);padding:1em 1.4em;line-height:1.35}
+dialog::backdrop{background:#000a}dialog h2{margin:0 0 .4em}
+aside{width:min(100%,320px);height:60vh;overflow-y:auto;background:var(--panel);border-radius:8px;padding:0 .8em}
+aside h3{margin:.5em 0}#feed{list-style:none;margin:0;padding:0}#feed li,#past li{padding:.25em 0;border-top:1px solid #3c5548}
+#past{max-width:50em;margin:1em auto}#past details{background:var(--panel);border-radius:8px;padding:.6em 1em;margin-bottom:.5em}#past summary{cursor:pointer}#past summary{list-style:none}#past summary::-webkit-details-marker{display:none}#past summary::after{order:1;content:"\25B8  Show Turns";white-space:pre;display:inline-block;border:2px solid #55685d;border-radius:6px;padding:.1em .5em;white-space:pre;flex:none}#past details[open]>summary::after{content:"\25BE  Show Turns"}#past summary:hover::after,#past summary:focus-visible::after{border-color:var(--ink)}
+[hidden]{display:none!important}
+.name::after{content:"\270E";margin-left:.35em;font-size:.7em;color:var(--dim)}.name:hover::after{color:var(--ink)}.name:has(input)::after{content:none}
+header{flex-direction:column-reverse!important}header>*{justify-content:center}header>.grp{margin:0;flex-wrap:wrap}
+.feedhead{display:flex;justify-content:space-between;align-items:center;gap:.5em;margin:.4em 0}.feedhead h3{margin:0}.feedhead button{font-size:.8em}
+input{font:inherit;padding:.3em .5em;border-radius:6px;border:2px solid #3c5548}
+#list{display:flex;flex-wrap:wrap;gap:.4em}#stats td,#stats th{padding:.2em .7em;text-align:left}
+header>.tools{align-self:stretch;position:relative;padding:0 9em;min-height:2em}#full{position:absolute;right:0;top:0;white-space:nowrap}#full svg{vertical-align:-.1em;pointer-events:none}
+header{font-size:1.3em}header button{padding:.35em .8em}
+.p{padding:.15em .8em;border-top-width:8px;line-height:1.15}.name{font-size:1.5em}.score{font-size:clamp(60px,min(10vw,11vh),160px);line-height:.95}
+.marks{font-size:1.1em}.marks b{font-size:1.3em;min-height:1.15em}
+#full{right:1.8em!important}#drop{position:absolute;right:0;top:0;writing-mode:vertical-lr;direction:ltr;width:1.4em;height:5em;margin:0;padding:0;border:0;accent-color:var(--green);cursor:ns-resize}
+#view{position:absolute;right:0;top:0;display:flex;align-items:flex-start;gap:.4em;white-space:nowrap}
+#view #full,#view #drop{position:static!important}#view #drop{height:4em}header>.tools{padding:0 13em;min-height:4em}
+#view{display:grid;grid-template-columns:auto auto;gap:.3em .4em;justify-items:stretch}#view #full{grid-area:1/1}#view #sz{grid-area:2/1;margin:0;justify-content:center}#view #drop{grid-area:1/2/span 2;height:100%}
+header>.tools{padding:0 9.5em;min-height:5em;align-content:flex-start}
+#view #dropbox{grid-area:1/2/span 2;display:flex;flex-direction:column;align-items:center;gap:.2em}#dropbox button{padding:0 .4em!important;font-size:.7em}
+#view #drop{height:5em;width:1.6em;background:repeating-linear-gradient(var(--dim) 0 2px,transparent 2px calc((100% - 2px)/6)) 0 8px/100% calc(100% - 16px) no-repeat}
+#view{grid-template-rows:auto auto;align-content:start}#view #drop{height:3.6em;background:none}
+#track{display:flex;padding:0 .2em;background:repeating-linear-gradient(var(--ink) 0 2px,transparent 2px calc((100% - 2px)/12)) 0 8px/100% calc(100% - 16px) no-repeat}
+#view #drop{height:6em}
+#view{display:block}#vp{position:absolute;right:0;top:calc(100% + .3em);z-index:20;display:grid;grid-template-columns:auto auto;gap:.5em .8em;align-content:start;background:var(--panel);border:2px solid var(--ink);border-radius:10px;padding:.7em}
+#vp #full{grid-area:1/1}#vp #sz{grid-area:2/1;margin:0;justify-content:center}#vp #dropbox{grid-area:1/2/span 2;display:flex;flex-direction:column;align-items:center;gap:.2em}
+header>.tools{padding:0 7em;min-height:0}
+#view{display:flex;gap:.4em}#vp #sz{grid-area:1/1;align-self:center}#vp #dropbox{grid-area:1/2}
+header>.tools{padding:0 12em}
+#sidebox{grid-area:3/1/auto/span 2;display:flex;align-items:center;justify-content:center;gap:.3em}#sidebox button{padding:0 .4em;font-size:.8em}
+#side{width:9em;height:1.8em;margin:0;accent-color:var(--green);background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px calc((100% - 2px)/10)) 8px 0/calc(100% - 16px) 100% no-repeat}
+#side{background:none}
+#htrack{display:flex;padding:.2em 0;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px calc((100% - 2px)/10)) 8px 0/calc(100% - 16px) 100% no-repeat}
+#vp #sizebox,#vp #dropbox{grid-row:1;display:flex;flex-direction:column;align-items:center;gap:.25em}#vp #sizebox{grid-column:1}#vp #dropbox{grid-column:2}#vp #sidebox{grid-area:2/1/auto/span 2}
+#sizebox button{padding:0 .4em;font-size:.7em}
+#vp #zoom{writing-mode:vertical-lr;direction:rtl;width:1.6em;height:6em;margin:0;padding:0;border:0;background:none;accent-color:var(--green);cursor:ns-resize}
+#ztrack{display:flex;padding:0 .2em;background:repeating-linear-gradient(var(--ink) 0 2px,transparent 2px calc((100% - 2px)/11)) 0 8px/100% calc(100% - 16px) no-repeat}
+#htrack,#ztrack,#track{background:none}
+#vp input[type=range]{-webkit-appearance:none;appearance:none;box-sizing:border-box;border:0;padding:0;margin:0}
+#vp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--green);border:2px solid var(--ink)}
+#vp input[type=range]::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--green);border:2px solid var(--ink)}
+#vp input[type=range]::-moz-range-track{background:none}
+#vp #side{width:10em;height:16px;background:linear-gradient(var(--dim),var(--dim)) center/calc(100% - 16px) 2px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px calc((100% - 2px)/10)) 7px 0/calc(100% - 14px) 100% no-repeat}
+#vp #zoom,#vp #drop{width:24px;height:7em;background:linear-gradient(var(--dim),var(--dim)) center/2px calc(100% - 16px) no-repeat,repeating-linear-gradient(to bottom,var(--ink) 0 2px,transparent 2px calc((100% - 2px)/11)) 0 7px/100% calc(100% - 14px) no-repeat}
+#vp #drop{background:linear-gradient(var(--dim),var(--dim)) center/2px calc(100% - 16px) no-repeat,repeating-linear-gradient(to bottom,var(--ink) 0 2px,transparent 2px calc((100% - 2px)/6)) 0 7px/100% calc(100% - 14px) no-repeat}
+#vp input[type=range]::-webkit-slider-runnable-track{background:none}
+#vp #side::-webkit-slider-runnable-track{height:16px}#vp #zoom::-webkit-slider-runnable-track,#vp #drop::-webkit-slider-runnable-track{width:16px}
+#vp #zoom,#vp #drop{display:block}#vp #zoom::-webkit-slider-runnable-track,#vp #drop::-webkit-slider-runnable-track{margin:0 auto}
+#vp #reset{grid-area:3/1/auto/span 2}
+[role=switch]::after{content:"";width:1.8em;height:1em;border-radius:1em;background:radial-gradient(circle at .5em 50%,var(--ink) .35em,transparent .4em) #55685d}
+[role=switch][aria-checked=true]::after{background:radial-gradient(circle at 1.3em 50%,var(--ink) .35em,transparent .4em) var(--green)}
+header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.grp>button{white-space:nowrap;flex:none}
+#games{display:grid;grid-template-columns:1fr 1fr;gap:.4em;margin-bottom:.8em}
+.warn{color:var(--ink);background:var(--red);border-radius:6px;padding:.3em .6em}.warn:empty{display:none}
+.row{display:flex;gap:.6em;align-items:center;justify-content:space-between;margin:.6em 0;min-width:min(17em,75vw)}.row[hidden]{display:none}.row button:disabled{opacity:.35;cursor:default}
+[role=switch]{display:flex;align-items:center;gap:.4em}.row input{font:inherit;width:5.5em}
+.grp button:disabled{opacity:.35;cursor:default}
+.gap{visibility:hidden}
+.p .score{line-height:.75;margin-bottom:.1em}.p .gap,.p .gap+.score+div{line-height:1}
+.bd{width:6.5em;height:6.5em}#face .bg{fill:#14231d}#face path,#face circle{stroke:#f1e6c8;stroke-width:2}#face path{fill:none}#face path.r,#face circle.r{fill:#d6402f55}#face path.g,#face circle.g{fill:#1f8a5555}#face text{fill:#a9b4a0;font-size:30px;text-anchor:middle;dominant-baseline:central}
+.bd .hit{fill:#ffd23f;stroke:#000;stroke-width:3}.bd .heat{fill:#ff7a00}.bd .dot{fill:#ffe98a;fill-opacity:.6;stroke:#000;stroke-width:1.5}
+#heat{max-width:min(60em,95vw)}#heathead{display:flex;align-items:center;gap:.8em;position:sticky;top:-1em;z-index:2;margin:-1em -1.4em .4em;padding:1em 1.4em .6em;background:var(--panel)}#heathead h2{margin:0}#heathead button{flex:none}#heat>div{display:flex;flex-wrap:wrap;gap:1em;justify-content:center}#heat figure{margin:0;text-align:center;max-width:16em}#heat .bd{width:16em;height:16em}#heat figure:first-child{flex-basis:100%;max-width:100%;border-bottom:1px solid #3c5548;padding-bottom:1em}
+#bsave,#bapply,#wipesave{background:var(--green)}#wipe,#wipeyes{background:var(--red)}#wipeask h2{color:var(--red)}#wipe:disabled{opacity:.35;cursor:default}
+#past summary{display:flex;align-items:center;gap:.5em}#past summary .line{flex:1}#past summary button{order:2;flex:none}#past summary::after,#past summary button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:7.6em;height:2em;margin:0;padding:0;font:inherit;line-height:1;border-width:2px;border-style:solid;border-radius:6px}#past summary button{border-color:#55685d}#past summary button:hover,#past summary button:focus-visible{border-color:var(--ink)}
+#past summary{display:flex}#past summary .line{display:contents}#past summary .mid{margin:0 auto;text-align:center}
+#undoturn{grid-column:1/-1}#pad button:disabled{opacity:.4;cursor:default}
+</style></head><body>
+<header>
+<div class="grp"><button id="new">New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
+<div class="tools">
+<button id="profiles">Profiles</button><span class="grp"><span id="count">Players</span> <button id="rem" aria-label="Remove player">−</button><button id="add" aria-label="Add player">+</button></span><span id="view"><button id="full"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg> Full screen</button><button data-view aria-expanded="false"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 6h9M19 6h1M4 12h1M11 12h9M4 18h9M19 18h1"/><circle cx="16" cy="6" r="2.5"/><circle cx="8" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/></svg> Adjust</button><div id="vp" hidden><span id="sizebox">Size<span class="vtrack" id="ztrack"><input type="range" id="zoom" min="0.5" max="1.6" step="0.1" value="1" aria-label="Page size"></span><button data-zoom="0.1" aria-label="Make everything bigger">▲</button><button data-zoom="-0.1" aria-label="Make everything smaller">▼</button></span><span id="dropbox">Down<span id="track"><input type="range" id="drop" min="0" max="30" step="5" value="0" aria-label="Move the page down" title="Move the page down"></span><button data-drop="-5" aria-label="Move the page up one notch">▲</button><button data-drop="5" aria-label="Move the page down one notch">▼</button></span><span id="sidebox">Sides <button data-side="-2" aria-label="Widen the page one notch">◀</button><span id="htrack"><input type="range" id="side" min="0" max="20" step="2" value="0" aria-label="Pull the page sides in" title="Pull the page sides in"></span><button data-side="2" aria-label="Narrow the page one notch">▶</button></span><button id="reset">Reset to defaults</button></div></span>
+</div>
+</header>
+
+<div id="players"></div>
+<main><svg id="board" viewBox="-225 -225 450 450" aria-label="Dartboard. Click where each dart landed."></svg>
+<div><div id="entry"></div><div id="msg" aria-live="polite"></div>
+<div id="pad"><button data-k="m ">Miss</button><button data-k="del">Delete<br>Throw</button><button data-k="enter">Enter turn</button><button data-k="undo" id="undoturn">Undo Last Turn</button></div></div><aside><div class="feedhead"><h3>This game</h3><button data-tab>Past games</button></div><ol id="feed"></ol></aside></main>
+
+<section id="past" hidden></section>
+<dialog id="heat"><span id="heathead"><button data-shut>Close</button><h2>Heatmap</h2></span><div></div></dialog>
+<dialog id="wipeask"><h2>Are you sure?</h2><p>This permanently deletes all saved games and their heatmaps. Profiles and games won are kept.</p><button data-shut>Cancel</button> <button id="wipesave">Back up in Profiles</button> <button id="wipeyes">Delete saved games</button></dialog>
+<dialog id="info"><h2></h2><div></div><button id="close">Close</button></dialog>
+<dialog id="newask"><h2>Start a new game?</h2><p>Reset names goes back to Player 1, Player 2 and so on. Saved profiles keep their games won.</p><button data-new="keep">Keep names</button> <button data-new="reset">Reset names</button> <button data-new="cancel">Cancel</button></dialog>
+<dialog id="modes"><h2>Gamemode</h2><p class="warn" aria-live="polite"></p><nav id="games" aria-label="Gamemode"></nav><button data-shut>Cancel</button></dialog>
+<dialog id="sets"><h2>Game Settings</h2><p class="warn" aria-live="polite"></p>
+<div id="opts"></div>
+<button data-shut>Done</button></dialog>
+<dialog id="who"><h2>Who’s playing?</h2><div id="list"></div><p><input id="nn" maxlength="14" placeholder="New name" aria-label="New name"> <button data-save>Add player</button></p><button data-shut>Cancel</button></dialog>
+<dialog id="profs"><h2>Player profiles</h2><div id="stats"></div><p><button id="bsave">Save backup</button> <button id="bload">Restore backup</button><input type="file" id="bfile" accept=".yaml,.yml,.json" hidden></p><p id="bmsg" aria-live="polite"></p><p><button id="bapply" hidden>Replace saved data</button></p><p><button data-shut>Close</button></p></dialog>
+<dialog id="ask"><h2>Undo the last turn?</h2><p></p><button id="keep">Keep it</button> <button id="yes">Undo turn</button></dialog>
+<script>
+const $=s=>document.querySelector(s),T=[20,19,18,17,16,15,25];
+let S={game:'501',dbl:false,names:['Player 1','Player 2'],wins:[0,0],start:0,turns:[]},buf='',note='',armed='';
+try{const v=JSON.parse(localStorage.getItem('darts'));if(v&&v.names)S=v}catch(e){}
+const tn=n=>n>20?'Bull':n;
+/* ===== SETTINGS AND GAMEMODES: add new ones here. Menus, rules and Past games are built from these. =====
+   SETTING (saved as S.<key>): type 'toggle' | 'stepper' | 'number', label, def, summary(value) for Past games,
+     min and max for stepper and number, help (optional, adds an info button).
+   MODE: label; settings (setting keys it uses); start() score; turn(p,t,g) applies turn t to player p and returns
+     true if p wins, with g={P,cur,round}; note(p,g) HTML under the score, with g={won,round,isTurn}; rules() HTML.
+     Optional: rounds() limit where the highest score wins, show(p) score on the card,
+     result(p) score in Past games, live(p,round) returns n=>true for board numbers to highlight.
+   Menu order follows MODES, except that number keys always come first. */
+const SETTINGS={
+ dbl:{type:'toggle',label:'Double out',def:false,summary:v=>'double out '+(v?'on':'off'),
+  help:'<p>With double out on, your last dart must land on a double or the centre bull (50), taking you to exactly 0. For example, on 32 you need double 16.</p><p>With it off, any dart that takes you to exactly 0 wins.</p>'},
+ rounds:{type:'stepper',label:'Rounds',def:8,min:1,max:20,summary:v=>v+(v===1?' round':' rounds')},
+ target:{type:'number',label:'Starting number',def:701,min:2,max:9999,summary:v=>'start at '+v}};
+const sub=text=>`<div class="sub">${text}</div>`;
+const x01=(label,start,settings)=>({label,settings,start,
+ turn(p,t){const left=p.score-t.total;
+  if(left<0||(S.dbl&&(left===1||(left===0&&t.lastX&&t.lastX!==2)))){p.last+=' (bust)';return false}
+  p.score=left;return !left},
+ note(p,g){const out=g.isTurn&&checkout(p.score);return `<div>${out?'Checkout: '+out:'&nbsp;'}</div>`},
+ rules:()=>'<p>Each player starts on '+start()+' and subtracts what they score. The first to reach exactly 0 wins.</p><p>Going below 0 is a bust: that turn does not count.</p>'});
+const MODES={
+ 301:x01('301',()=>301,['dbl']),
+ 501:x01('501',()=>501,['dbl']),
+ custom:x01('Custom to 0',()=>S.target,['target','dbl']),
+ high:{label:'High Score',settings:['rounds'],start:()=>0,rounds:()=>S.rounds,
+  turn(p,t){p.score+=t.total;return false},
+  note:(p,g)=>sub(g.won>=0?'Final score':g.round>S.rounds?'Tiebreak round':'Round '+g.round+' of '+S.rounds),
+  rules:()=>'<p>Everyone plays the chosen number of rounds (1 to 20). Add up all your darts. The highest total wins, with extra rounds for a tie.</p>'},
+ cricket:{label:'Cricket',settings:[],start:()=>0,
+  turn(p,t,{P,cur}){for(const d of t.darts){if(!T.includes(d.n))continue;
+    const have=p.marks[d.n]||0,extra=Math.max(0,have+d.x-3);p.marks[d.n]=Math.min(3,have+d.x);
+    if(extra&&P.some((o,i)=>i!==cur&&(o.marks[d.n]||0)<3))p.score+=extra*d.n;
+    if(T.every(n=>p.marks[n]===3)&&P.every(o=>o.score<=p.score))return true}
+   return false},
+  note:p=>`<div class="marks">${T.map(n=>`<span>${tn(n)}<b>${['','／','✕','Ⓧ'][p.marks[n]||0]}</b></span>`).join('')}</div>`,
+  live:()=>n=>T.includes(n),
+  rules:()=>'<p>Only 15 to 20 and the bull count. Hit a number 3 times to close it (a double counts as 2 hits, a triple as 3).</p><p>Extra hits on your closed number score points while any opponent still has it open. Close everything with at least as many points as anyone else to win.</p>'},
+ clock:{label:'Around the clock',settings:[],start:()=>1,
+  turn(p,t){for(const d of t.darts)if(d.x&&d.n===(p.score>20?25:p.score)&&++p.score>21)return true;return false},
+  note:()=>sub('Next target'),
+  show:p=>p.score>21?'✓':tn(p.score),
+  result:p=>p.score>21?'finished':'on '+tn(p.score),
+  live(p){let aim=p.score;for(const w of buf.trim().split(/\s+/)){const d=dart(w);if(d&&d.x&&d.n===(aim>20?25:aim))aim++}
+   return n=>n===(aim>20?25:aim)},
+  rules:()=>'<p>Hit 1, then 2, and so on up to 20, then the bull. Any part of the number counts and moves you on by one. First to finish wins.</p>'},
+ shanghai:{label:'Shanghai',settings:[],start:()=>0,rounds:()=>7,
+  turn(p,t,{round}){const hit=t.darts.filter(d=>d.n===round&&d.x);p.score+=hit.reduce((a,d)=>a+d.n*d.x,0);
+   return new Set(hit.map(d=>d.x)).size===3},
+  note:(p,g)=>sub('Round '+g.round+' of 7, aim for '+Math.min(g.round,20)),
+  live:(p,round)=>n=>n===Math.min(round,20),
+  rules:()=>'<p>Round 1 aims at 1, round 2 at 2, up to round 7. Only that number scores.</p><p>Hit its single, double and triple in one turn (a Shanghai) to win at once. Otherwise the highest total after 7 rounds wins.</p>'}};
+const mode=()=>MODES[S.game];
+if(S.game==='701')S.game='custom';
+if(!MODES[S.game])S.game='501';
+for(const[k,o]of Object.entries(SETTINGS))S[k]??=o.def;
+/* ===== End of settings and gamemodes ===== */
+S.prof=S.prof||{};
+const guest=n=>/^Player \d+$/.test(n),has=n=>Object.hasOwn(S.prof,n);
+S.names.forEach((n,i)=>{if(!guest(n)&&!has(n))S.prof[n]={w:S.wins[i]||0,g:S.wins[i]||0}});
+let seat=0;
+function pick(i){seat=i;
+ const free=Object.keys(S.prof).filter(n=>!S.names.includes(n));
+ $('#list').innerHTML=free.map(n=>`<button data-pick="${Object.keys(S.prof).indexOf(n)}">${esc(n)}</button>`).join('')||'<p>No other saved players yet.</p>';
+ $('#nn').value='';$('#who').showModal()}
+function sit(name){
+ name=name.trim();
+ if(!name||S.names.some((n,i)=>i!==seat&&n===name))return;
+ if(!guest(name)&&!has(name))S.prof[name]={w:0,g:0};
+ S.names[seat]=name;S.wins[seat]=0;$('#who').close();render()}
+function showProfs(){
+ const list=Object.keys(S.prof);
+ $('#stats').innerHTML=list.length?'<table><tr><th>Name</th><th>Games won</th><th>Played</th><th></th></tr>'+list.map((n,i)=>`<tr><td>${esc(n)}</td><td>${S.prof[n].w}</td><td>${S.prof[n].g}</td><td>${S.names.includes(n)?'Playing now':`<button data-del="${i}">Delete</button>`}</td></tr>`).join('')+'</table>':'<p>No profiles yet. Click a player’s name to add one.</p>';
+ if(!$('#profs').open)$('#profs').showModal()}
+$('#games').innerHTML=Object.entries(MODES).map(([g,m])=>`<button data-game="${g}">${m.label}</button>`).join('');
+$('#opts').innerHTML=Object.entries(SETTINGS).map(([k,o])=>`<div class="row" data-set="${k}">`+(
+ o.type==='toggle'?`<button role="switch" data-opt="${k}">${o.label}</button>`:
+ o.type==='stepper'?`${o.label} <span><button data-opt="${k}" data-step="-1" aria-label="${o.label}: one fewer">−</button> <b></b> <button data-opt="${k}" data-step="1" aria-label="${o.label}: one more">+</button></span>`:
+ `${o.label} <span><input data-in="${k}" type="number" min="${o.min}" max="${o.max}" aria-label="${o.label}"> <button data-opt="${k}">Set</button></span>`)+
+ (o.help?`<button data-info="${k}" aria-label="What ${o.label.toLowerCase()} means">ⓘ</button>`:'')+'</div>').join('');
+// How a dart is written: S20i is an inner single, S20o an outer one (IN20 and OUT20 are the earlier spelling)
+const neat=text=>text.split(' ').map(w=>w.toUpperCase().replace(/^B$/,'B25').replace(/^BB$/,'BB50').replace(/^IN(\d+)$/,'S$1I').replace(/^OUT(\d+)$/,'S$1O').replace(/^(S\d+)([IO])$/,(m,a,b)=>a+b.toLowerCase())).join(' ');
+const neatLine=line=>{const i=line.lastIndexOf(': ')+2;return line.slice(0,i)+neat(line.slice(i))};
+function dart(t){
+ t=neat(t).toLowerCase();
+ if(t==='m'||t==='0')return{n:0,x:0};
+ if(t==='b'||t==='b25'||t==='25')return{n:25,x:1};
+ if(t==='bb'||t==='bb50'||t==='db'||t==='50')return{n:25,x:2};
+ const m=t.match(/^([sdt]?)(\d\d?)([io]?)$/);if(!m||m[3]&&m[1]!=='s')return null;
+ const n=+m[2],x={'':1,s:1,d:2,t:3}[m[1]];
+ return n>=1&&n<=20||(n===25&&x<3)?{n,x}:null}
+function replay(){
+ const M=mode(),P=S.names.map(()=>({score:M.start(),marks:{},last:''}));
+ let cur=S.start%P.length,won=-1,i=0,ended=false;
+ for(const t of S.turns){
+  const p=P[cur],round=Math.floor(i++/P.length)+1;p.last=t.text;
+  const finished=M.turn(p,t,{P,cur,round});if(finished)won=cur;
+  ended=finished||p.last.endsWith('(bust)'); // only a win or a bust can end a turn early
+  const rounds=M.rounds?.();
+  if(won<0&&rounds&&round>=rounds&&i%P.length===0){const top=Math.max(...P.map(o=>o.score));
+   if(P.filter(o=>o.score===top).length===1)won=P.findIndex(o=>o.score===top)}
+  if(won>=0)break;cur=(cur+1)%P.length}
+ return{P,cur,won,ended,round:Math.floor(S.turns.length/P.length)+1}}
+function checkout(s){
+ if(s>(S.dbl?170:180))return'';
+ const all=[];for(let n=20;n;n--)all.push(['T'+n,3*n]);all.push(['BB50',50],['B25',25]);
+ for(let n=20;n;n--)all.push([''+n,n]);for(let n=20;n;n--)all.push(['D'+n,2*n]);
+ const fin=S.dbl?all.filter(a=>a[0][0]==='D'||a[0]==='BB50'):all;
+ for(const f of fin)if(f[1]===s)return f[0];
+ for(const a of all)for(const f of fin)if(a[1]+f[1]===s)return a[0]+' '+f[0];
+ for(const a of all)for(const b of all)for(const f of fin)if(a[1]+b[1]+f[1]===s)return a[0]+' '+b[0]+' '+f[0];
+ return''}
+function save(){try{localStorage.setItem('darts',JSON.stringify(S))}catch(e){}}
+const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const turnList=()=>S.turns.map((t,i)=>S.names[(S.start+i)%S.names.length]+': '+neat(t.text));
+/* Backup: profiles and past games in a .json file */
+let pending=null;
+// Writes and reads the small part of YAML the backup uses: nested names and lists, text in double quotes
+function toYaml(v,pad=''){
+ const list=Array.isArray(v);
+ return Object.entries(v).map(([k,x])=>{
+  const head=pad+(list?'-':(/^[a-z]+$/.test(k)?k:JSON.stringify(k))+':');
+  if(x===null||typeof x!=='object')return head+' '+JSON.stringify(x)+'\n';
+  if(!Object.keys(x).length)return head+(Array.isArray(x)?' []':' {}')+'\n';
+  const body=toYaml(x,pad+'  ');
+  return list?head+' '+body.slice(pad.length+2):head+'\n'+body}).join('')}
+function fromYaml(text){
+ const L=[];
+ for(const line of text.split(/\r?\n/)){
+  let t=line.trim(),n=line.length-line.trimStart().length;if(!t||t[0]==='#')continue;
+  if(t.startsWith('- ')){L.push([n,'-']);n+=2;t=t.slice(2).trim()}
+  L.push([n,t])}
+ let i=0;
+ const value=t=>{if(t==='[]')return[];if(t==='{}')return{};try{return JSON.parse(t)}catch(x){return t}};
+ const key=/^("(?:[^"\\]|\\.)*"|[^":]+):(?:\s+(.*))?$/;
+ function block(n){
+  if(L[i][1]!=='-'&&!key.test(L[i][1]))return value(L[i++][1]);
+  const list=L[i][1]==='-',out=[],map=[];
+  while(i<L.length&&L[i][0]===n){
+   const t=L[i++][1],deeper=()=>i<L.length&&L[i][0]>n?block(L[i][0]):null;
+   if(list){if(t!=='-')throw 0;out.push(deeper())}
+   else{const m=t.match(key);if(!m)throw 0;map.push([String(value(m[1])),m[2]?value(m[2]):deeper()])}}
+  return list?out:Object.fromEntries(map)}
+ return block(0)}
+function saveBackup(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([toYaml({app:'darts',profiles:Object.fromEntries(Object.entries(S.prof).map(([n,o])=>[n,{won:o.w,played:o.g}])),games:S.past||[]})],{type:'application/yaml'}));
+ a.download='darts-backup-'+new Date().toLocaleDateString('en-CA')+'.yaml';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ $('#bmsg').textContent='Backup file: '+a.download}
+function readBackup(text){
+ const v=text.trim().startsWith('{')?JSON.parse(text):fromYaml(text), // .json is the earlier backup format
+  prof=v.profiles??v.prof,past=v.games??v.past,str=x=>String(x??''),list=x=>Array.isArray(x)?x.map(str):[];
+ if(v.app!=='darts'||!prof||!Array.isArray(past))throw 0;
+ return{prof:Object.fromEntries(Object.entries(prof).map(([n,o])=>[n,{w:+(o.won??o.w)||0,g:+(o.played??o.g)||0}])),
+  past:past.slice(0,30).map(g=>({date:str(g.date),game:str(g.game),settings:str(g.settings),winner:str(g.winner),scores:list(g.scores),turns:list(g.turns),pts:list(g.pts)}))}}
+function applyBackup(){
+ if(!pending)return;
+ S.prof=pending.prof;S.past=pending.past;pending=null;
+ S.names.forEach(n=>{if(!guest(n)&&!has(n))S.prof[n]={w:0,g:0}}); // keep a profile for everyone seated
+ $('#bapply').hidden=true;$('#bmsg').textContent='Backup restored.';
+ render();showProfs();if(!$('#past').hidden)showPast()}
+// Replays a saved game so each turn line can show the score before and after it
+function progress(g){
+ const start=g.settings?.match(/start at (\d+)/)?.[1],
+  M=Object.values(MODES).find(m=>m.label.toLowerCase()===g.game?.toLowerCase())??(/^\d+$/.test(g.game)?x01(g.game,()=>+g.game,[]):null);
+ if(!M||g.settings==null||!g.scores?.length)return g.turns; // older saves lack settings: show turns as saved
+ const keep={dbl:S.dbl,target:S.target};
+ S.dbl=g.settings.includes('double out on');if(start)S.target=+start;
+ const P=g.scores.map(()=>({score:M.start(),marks:{},last:''}));
+ const show=p=>(M.result?.(p)??p.score)+(M===MODES.cricket?` (${Object.values(p.marks).reduce((a,n)=>a+n,0)} marks)`:'');
+ const out=g.turns.map((line,i)=>{
+  const text=line.slice(line.lastIndexOf(': ')+2),cur=i%P.length,p=P[cur],before=show(p);
+  const darts=text.toLowerCase().split(' ').map(dart),total=/^\d+$/.test(text)?+text:null;
+  if(total===null&&darts.includes(null))return neatLine(line);
+  p.last='';
+  M.turn(p,{text,darts:darts.filter(Boolean),total:total??darts.reduce((a,d)=>a+d.n*d.x,0),lastX:total===null?darts[darts.length-1].x:undefined},{P,cur,round:Math.floor(i/P.length)+1});
+  return `${neatLine(line)} | ${before} → ${show(p)}${p.last}`});
+ Object.assign(S,keep);return out}
+const ring=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)];
+const wedge=(n,i,o)=>{const a=(ORDER.indexOf(n)-.5)*Math.PI/10,b=a+Math.PI/10;return `M${ring(o,a)}A${o} ${o} 0 0 1 ${ring(o,b)}L${ring(i,b)}A${i} ${i} 0 0 0 ${ring(i,a)}Z`};
+const BANDS={s:[[34,95],[121,157]],in:[[34,95]],out:[[121,157]],t:[[95,121]],d:[[157,183]]};
+// The darts of one saved turn. Each dot sits in the middle of the space hit
+function spots(g,i){
+ const line=g.turns[i],text=line.slice(line.lastIndexOf(': ')+2).toLowerCase(),saved=g.pts?.[i];
+ if(!saved&&/^\d+$/.test(text))return[]; // an old typed total has no darts
+ const at=(saved||'').split(';');
+ return text.split(' ').flatMap((w,k)=>{const d=dart(w);if(!d||!d.x)return[];
+  // A single is inner or outer, going by the click if the saved word doesn't say
+  let band=['','s','d','t'][d.x];
+  if(d.x===1&&d.n!==25)band={i:'in',o:'out'}[neat(w).slice(-1)]??(at[k]?(Math.hypot(...at[k].split(',').map(Number))<108?'in':'out'):'s');
+  const key=d.n===25?(d.x===2?'BB50':'B25'):(band==='in'?'S'+d.n+'i':band==='out'?'S'+d.n+'o':band.toUpperCase()+d.n);
+  const [x,y]=ring(d.n===25?(d.x===2?0:24.5):band==='in'?64.5:[0,139,170,108][d.x],Math.max(0,ORDER.indexOf(d.n))*Math.PI/10);
+  return[{x,y,d,band,key,k}]})}
+const face=()=>'<circle r="183" class="bg"/>'+ORDER.map((n,i)=>['s','t','d'].map(t=>[t,BANDS[t]]).map(([t,l])=>l.map(([a,b])=>`<path class="${t==='s'?'':i%2?'g':'r'}" d="${wedge(n,a,b)}"/>`).join('')).join('')+`<text x="${ring(204,i*Math.PI/10)[0]}" y="${ring(204,i*Math.PI/10)[1]}">${n}</text>`).join('')+'<circle r="34" class="g"/><circle r="15" class="r"/>';
+const mini=(list,extra='')=>`<svg class="bd" viewBox="-225 -225 450 450"><use href="#face"/>${extra}${list}</svg>`;
+const turnBoard=(g,i)=>{const h=spots(g,i);return h.length||!/: \d+$/.test(g.turns[i])?mini(h.map(o=>`<circle class="hit" cx="${o.x}" cy="${o.y}" r="13"><title>Dart ${o.k+1}: ${o.key}</title></circle>`).join('')):''};
+function heatBoard(title,list){
+ const count={},area={};
+ for(const o of list){count[o.key]=(count[o.key]||0)+1;area[o.key]=o}
+ const max=Math.max(1,...Object.values(count));
+ const fill=Object.entries(count).map(([key,c])=>{const{d:{n,x},band}=area[key],op=.25+.65*c/max,tip=`<title>${key}: ${c}</title>`;
+  if(n===25)return x===2?`<circle class="heat" r="15" opacity="${op}">${tip}</circle>`:`<path class="heat" fill-rule="evenodd" opacity="${op}" d="M-34 0a34 34 0 1 0 68 0a34 34 0 1 0-68 0M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0">${tip}</path>`;
+  return BANDS[band].map(([a,b])=>`<path class="heat" opacity="${op}" d="${wedge(n,a,b)}">${tip}</path>`).join('')}).join('');
+ const top=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,c])=>k+' ×'+c).join(', ');
+ return `<figure><figcaption>${esc(title)}: ${list.length} hits</figcaption>${mini(list.map(o=>`<circle class="dot" cx="${o.x}" cy="${o.y}" r="7"/>`).join(''),fill)}<div class="sub">${top||'No darts to show'}</div></figure>`}
+// show the saved date and time with the time first
+const when=d=>d.replace(/^(.*?)(?:,| at) (\d{1,2}[:.]\d\d.*)$/,'$2, $1');
+function showHeat(g){
+ $('#heat h2').innerHTML=`Heatmap: <span class="sub">${esc(when(g.date))}</span> [${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}`;
+ const all=g.turns.flatMap((line,i)=>spots(g,i).map(o=>({...o,name:line.slice(0,line.lastIndexOf(': '))})));
+ const names=g.scores.map(l=>l.slice(0,l.lastIndexOf(': '))); // seating order, including anyone yet to throw
+ $('#heat div').innerHTML=heatBoard('Everyone',all)+names.map(n=>heatBoard(n,all.filter(o=>o.name===n))).join('');
+ $('#heat').showModal();$('#heat').scrollTop=0}
+function showPast(){
+ $('#past').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><g id="face">'+face()+'</g></defs></svg><h2>Past games</h2><p><button data-tab>Back to game</button></p>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button></summary><p>${g.scores.map(esc).join('<br>')}</p><ol>${progress(g).map((t,i)=>'<li>'+esc(t)+'<br>'+turnBoard(g,i)+'</li>').join('')}</ol></details>`).join('')||'<p>No past games yet. A game is saved here when you start the next one.</p>')+`<p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
+// Three boxes, one per dart
+function boxes(won){
+ const text=buf.trim(),w=text?text.split(/\s+/):[];
+ const next=won>=0?-1:!text||buf.endsWith(' ')?w.length:w.length-1;
+ return [0,1,2].map(i=>{const t=i<2?w[i]||'':w.slice(2).join(' ');
+  return `<span class="${i===next?'next':''}">${{m:'MISS'}[t]||neat(t)}</span>`}).join('')}
+function render(){
+ $('#feed').innerHTML=turnList().map(t=>'<li>'+esc(t)+'</li>').reverse().join('')||'<li>No turns yet</li>';
+ const{P,cur,won,round}=replay();
+ $('#players').innerHTML=P.map((p,i)=>{
+  // the line under the score, repeated invisibly above it so both gaps match
+  const mid=mode().note(p,{won,round,isTurn:i===cur&&won<0});
+  return `<div class="p ${i===cur&&won<0?'turn':''}"><div class="name" data-name="${i}"></div><div class="sub">Games won: ${has(S.names[i])?S.prof[S.names[i]].w:S.wins[i]}</div><div class="gap" aria-hidden="true">${mid}</div><div class="score">${mode().show?.(p)??p.score}</div>`+mid+
+  `<div class="sub">Last: ${p.last||'none'}</div></div>`}).join('');
+ document.querySelectorAll('[data-name]').forEach(e=>e.textContent=S.names[e.dataset.name]);
+ $('#entry').innerHTML=boxes(won);
+ $('#undoturn').disabled=!S.turns.length||!!buf.trim();
+ $('#pad [data-k=del]').disabled=!buf.trim();
+ $('#msg').textContent=won>=0?S.names[won]+' wins the game! Press Enter for the next one.':note;
+ document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('on',b.dataset.game===S.game));
+ $('#modebtn').textContent='Gamemode: '+mode().label+' ▾';
+ $('#setbtn').hidden=!mode().settings.length;
+ document.querySelectorAll('[data-set]').forEach(row=>{
+  const k=row.dataset.set,o=SETTINGS[k];row.hidden=!mode().settings.includes(k);
+  if(o.type==='toggle')row.querySelector('[data-opt]').setAttribute('aria-checked',S[k]);
+  if(o.type==='stepper'){row.querySelector('b').textContent=S[k];
+   row.querySelectorAll('[data-step]').forEach(b=>b.disabled=S[k]===(b.dataset.step<0?o.min:o.max))}});
+ $('#count').textContent=`Players ${S.names.length}/6`;
+ $('#rem').disabled=S.names.length<=1;$('#add').disabled=S.names.length>=6;
+ document.querySelectorAll('.warn').forEach(e=>e.textContent=note);
+ const live=mode().live?.(P[cur],round)??(()=>false);
+ $('#board').innerHTML=board(live);
+ save()}
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+function board(live){
+ const pt=(r,a)=>(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1);
+ const seg=(a,b,i,o,k,cls,label)=>`<path data-k="${k} " class="${cls}" d="M${pt(o,a)}A${o} ${o} 0 0 1 ${pt(o,b)}L${pt(i,b)}A${i} ${i} 0 0 0 ${pt(i,a)}Z"><title>${label}</title></path>`;
+ let h='';
+ ORDER.forEach((n,i)=>{const a=(i-.5)*Math.PI/10,b=(i+.5)*Math.PI/10,l=live(n)?' live':'',ring=(i%2?'g':'r')+l;
+  h+=seg(a,b,34,95,'s'+n+'i',l,'Inner single '+n)+seg(a,b,95,121,'t'+n,ring,'Triple '+n)+seg(a,b,121,157,'s'+n+'o',l,'Outer single '+n)+seg(a,b,157,183,'d'+n,ring,'Double '+n)+
+  `<text class="${l}" x="${pt(204,i*Math.PI/10).split(' ')[0]}" y="${pt(204,i*Math.PI/10).split(' ')[1]}">${n}</text>`});
+ const l=live(25)?' live':'';
+ return h+`<circle data-k="b " class="g${l}" r="34"><title>Bull 25</title></circle><circle data-k="bb " class="r${l}" r="15"><title>Double bull 50</title></circle>`}
+function newLeg(){const r=replay();
+ if(S.turns.length){S.past=[{date:new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'}),game:mode().label,settings:mode().settings.map(k=>SETTINGS[k].summary(S[k])).join(', '),winner:r.won>=0?S.names[r.won]:'',
+  scores:r.P.map((p,i)=>S.names[i]+': '+(mode().result?.(p)??p.score)),turns:turnList(),pts:S.turns.map(t=>t.pts||'')},...(S.past||[])].slice(0,30)}
+ if(r.won>=0){S.names.forEach(n=>{if(has(n))S.prof[n].g++});if(has(S.names[r.won]))S.prof[S.names[r.won]].w++;S.wins[r.won]++;S.start++}S.turns=[];buf=note=''}
+function enter(){
+ if(replay().won>=0)return newLeg();
+ const text=buf.trim().toLowerCase();if(!text){note='Add your darts first. For no score, press Miss 3 times.';return}
+ const parts=text.split(/\s+/),darts=parts.map(dart);
+ if(parts.length>3||darts.includes(null)){note='Check the darts: up to 3.';return}
+ S.turns.push({text:neat(text),darts,total:darts.reduce((a,d)=>a+d.n*d.x,0),lastX:darts[darts.length-1].x});
+ if(darts.length<3&&!replay().ended){S.turns.pop();note='A turn is 3 darts. Add a Miss for any that did not score.';return}
+ buf=note=''}
+function undo(){
+ const t=S.turns[S.turns.length-1];if(!t||$('#ask').open)return;
+ $('#ask p').textContent=S.names[(S.start+S.turns.length-1)%S.names.length]+' entered '+neat(t.text)+'.';
+ $('#ask').showModal()}
+function press(k){
+ if(k==='undo')undo();else if(k==='del'&&!buf)return;else if(k==='enter')enter();else if(k==='back'||k==='del'){buf?buf=buf.trimEnd().slice(0,buf.trimEnd().lastIndexOf(' ')+1):undo()}
+ else if(replay().won<0){
+  if(k.length>1){if(buf.trim()&&buf.trim().split(/\s+/).length>=3){note='That is 3 darts. Press Enter turn.';return render()}if(buf&&!buf.endsWith(' '))buf+=' '}
+  buf+=k;note=''}
+ render()}
+const basics='<p><b>Board terms.</b> A turn is 3 darts. The thin outer ring is a double (2×) and the thin inner ring is a triple (3×). The outer bull is 25 and the centre is 50 (double bull).</p>';
+function info(what){
+ const o=SETTINGS[what];
+ $('#info h2').textContent=(o||mode()).label;
+ $('#info div').innerHTML=(o?o.help:mode().rules())+basics;
+ $('#info').showModal()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-name],[data-k]');if(!b)return;b.blur();
+ if(b.dataset.tab!==undefined){const open=$('#past').hidden;$('#past').hidden=!open;['#players','main'].forEach(q=>$(q).hidden=open);if(open)showPast();return}
+ if(b.dataset.heat!==undefined)return showHeat(S.past[b.dataset.heat]);
+ if(b.id==='wipe')return $('#wipeask').showModal();
+ if(b.id==='wipesave'){$('#wipeask').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
+ if(b.id==='wipeyes'){$('#wipeask').close();S.past=[];save();return showPast()}
+ if(b.id==='close')return $('#info').close();
+ if(b.id==='keep')return $('#ask').close();
+ if(b.id==='yes'){$('#ask').close();S.turns.pop();buf=note='';return render()}
+ if(b.dataset.shut!==undefined)return b.closest('dialog').close();
+ if(b.dataset.save!==undefined)return sit($('#nn').value);
+ if(b.dataset.pick!==undefined)return sit(Object.keys(S.prof)[b.dataset.pick]);
+ if(b.dataset.del!==undefined){if(b.textContent==='Delete'){b.textContent='Confirm delete';b.style.background='var(--red)';return}delete S.prof[Object.keys(S.prof)[b.dataset.del]];save();return showProfs()}
+ if(b.dataset.view!==undefined){const v=$('#vp');v.hidden=!v.hidden;b.setAttribute('aria-expanded',!v.hidden);return}
+ if(b.id==='reset'){S.zoom=1;S.drop=0;S.side=0;$('#drop').value=0;$('#side').value=0;size();lower();narrow();return save()}
+ if(b.dataset.side){S.side=Math.min(20,Math.max(0,(S.side||0)+ +b.dataset.side));$('#side').value=S.side;narrow();return save()}
+ if(b.dataset.drop){S.drop=Math.min(30,Math.max(0,S.drop+ +b.dataset.drop));$('#drop').value=S.drop;lower();return save()}
+ if(b.dataset.zoom){S.zoom=Math.min(1.6,Math.max(.5,Math.round(((S.zoom||1)+ +b.dataset.zoom)*10)/10));size();return save()}
+ if(b.id==='profiles'){pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
+ if(b.id==='bsave')return saveBackup();
+ if(b.id==='bload')return $('#bfile').click();
+ if(b.id==='bapply')return applyBackup();
+ if(b.id==='modebtn'||b.id==='setbtn'){note=armed='';document.querySelectorAll('[data-in]').forEach(e=>e.value=S[e.dataset.in]);render();return $(b.id==='modebtn'?'#modes':'#sets').showModal()}
+ if(b.dataset.info)return info(b.dataset.info);
+ const d=b.dataset,was=armed;armed='';
+ if(d.k!==undefined)return press(d.k);
+ if(d.name!==undefined){pick(+d.name);return}
+ if(d.game||d.opt||b.id==='add'||b.id==='rem'){
+  if(d.game===S.game)return $('#modes').close();
+  const o=SETTINGS[d.opt];let v;
+  if(o){
+   if(o.type==='toggle')v=!S[d.opt];
+   else if(o.type==='stepper')v=Math.min(o.max,Math.max(o.min,S[d.opt]+ +d.step));
+   else{v=Number($(`[data-in="${d.opt}"]`).value);
+    if(!Number.isInteger(v)||v<o.min||v>o.max){note=`Choose a whole number from ${o.min} to ${o.max}.`;return render()}
+    if(v===S[d.opt]){note='';return render()}}}
+  const id=d.game||(o?d.opt+(d.step||''):b.id);
+  if(S.turns.length&&was!==id){armed=id;note='This restarts the game. Click again to confirm.';return render()}
+  newLeg();
+  if(d.game){S.game=d.game;$('#modes').close()}
+  if(o)S[d.opt]=v;
+  if(id==='add'&&S.names.length<6){S.names.push('Player '+(S.names.length+1));S.wins.push(0)}
+  if(id==='rem'&&S.names.length>1){S.names.pop();S.wins.pop()}}
+ if(b.id==='undo')undo();
+ if(b.id==='new')return $('#newask').showModal();
+ if(d.new){$('#newask').close();if(d.new==='cancel')return;newLeg();if(d.new==='reset'){S.names=S.names.map((n,i)=>'Player '+(i+1));S.wins=S.names.map(()=>0);S.start=0}return render()}
+ if(b.id==='full'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+ render()});
+$('#opts').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.in){e.preventDefault();e.target.nextElementSibling.click()}};
+['#modes','#sets'].forEach(q=>$(q).addEventListener('close',()=>{note=armed='';render()}));
+$('#bfile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{pending=readBackup(await f.text());
+  $('#bmsg').textContent=`This backup has ${Object.keys(pending.prof).length} profiles and ${pending.past.length} past games. Restoring replaces what is saved here.`}
+ catch(x){pending=null;$('#bmsg').textContent='That file is not a scoreboard backup.'}
+ $('#bapply').hidden=!pending};
+$('#nn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sit($('#nn').value)}};
+document.addEventListener('keydown',e=>{
+ if(!$('#past').hidden||$('#info').open||$('#ask').open||$('#newask').open||$('#who').open||$('#modes').open||$('#sets').open||$('#profs').open||e.target.tagName==='INPUT'||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z'||e.altKey)return;
+ const k=e.key;
+ if((e.ctrlKey||e.metaKey)){e.preventDefault();undo();render()}
+ else if(k==='Enter'){e.preventDefault();press('enter')}
+ else if(k==='Backspace'){e.preventDefault();press('back')}
+ else if(k==='Escape'){buf=note='';render()}});
+const size=()=>{document.body.style.zoom=S.zoom||1;$('#zoom').value=S.zoom||1};size();
+$('#zoom').onchange=e=>{S.zoom=+e.target.value;size();save();e.target.blur()};
+const lower=()=>document.body.style.paddingTop=`calc(1vw + ${+S.drop||0}vh)`;
+S.drop=Math.min(30,Math.round((S.drop||0)/5)*5);$('#drop').value=S.drop;lower();
+const narrow=()=>{document.body.style.paddingLeft=document.body.style.paddingRight=`calc(1vw + ${+S.side||0}vw)`};
+$('#side').value=S.side||0;narrow();
+$('#side').onchange=e=>{S.side=+e.target.value;narrow();save();e.target.blur()};
+$('#drop').onchange=e=>{S.drop=+e.target.value;lower();save();e.target.blur()};
+render();
+</script></body></html>
