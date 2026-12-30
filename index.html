@@ -361,6 +361,7 @@ function applyBackup(){
  fillRecords();
  $('#bapply').hidden=true;$('#bmsg').textContent='Backup restored.';
  render();showProfs();if(!$('#past').hidden)showPast()}
+let shown; // the saved games currently listed
 // Replays a saved game so each turn line can show the score before and after it
 function progress(g){
  const start=g.settings?.match(/start at (\d+)/)?.[1],
@@ -414,6 +415,7 @@ function showHeat(g){
  $('#heat div').innerHTML=heatBoard('Everyone',all)+names.map(n=>heatBoard(n,all.filter(o=>o.name===n))).join('');
  $('#heat').showModal();$('#heat').scrollTop=0}
 function showPast(){
+ shown=S.past;
  $('#past').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><g id="face">'+face()+'</g></defs></svg><h2>Past Games</h2><p><button data-tab>Back to game</button></p>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button><button data-gone="${j}" aria-label="Delete this game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span class="turns">Show Turns</span></summary><p>${g.scores.map(esc).join('<br>')}</p><ol data-turns="${j}"></ol></details>`).join('')||'<p>No past games yet.</p>')+`<p>A finished game is saved here as soon as someone wins, and an unfinished one when you start the next game.</p><p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
 // A game's turns and boards are built the first time it is opened ('toggle' does not bubble, so capture it)
 $('#past').addEventListener('toggle',e=>{const list=e.target.open&&e.target.querySelector('ol[data-turns]');
@@ -428,6 +430,7 @@ function boxes(won){
   return `<span class="${i===next?'next':''}">${{m:'MISS'}[t]||neat(t)}</span>`}).join('')}
 function render(){
  sync();
+ if(!$('#past').hidden&&shown!==S.past)showPast();
  $('#feed').innerHTML=turnList().map(t=>'<li>'+esc(t)+'</li>').reverse().join('')||'<li>No turns yet</li>';
  const{P,cur,won,round}=replay();
  $('#players').innerHTML=P.map((p,i)=>{
@@ -519,7 +522,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.tab!==undefined){const open=$('#past').hidden;$('#past').hidden=!open;['#players','main'].forEach(q=>$(q).hidden=open);if(open)showPast();return}
  if(b.dataset.heat!==undefined)return showHeat(S.past[b.dataset.heat]);
  if(b.dataset.gone!==undefined){doomed=S.past[b.dataset.gone];return $('#oneask').showModal()}
- if(b.id==='oneyes'){$('#oneask').close();if(S.past.includes(doomed)){S.past=S.past.filter(g=>g!==doomed);removeGame(doomed);lock();if(doomed.id===S.done?.id)S.done.gone=true}save();return showPast()}
+ if(b.id==='oneyes'){$('#oneask').close();if(S.past.includes(doomed)){S.past=S.past.filter(g=>g!==doomed);removeGame(doomed);lock();if(S.done&&doomed.id===S.done.id)S.done.gone=true}save();return showPast()}
  if(b.id==='wipe')return $('#wipeask').showModal();
  if(b.id==='wipesave'||b.id==='onesave'){$('#wipeask').close();$('#oneask').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
  if(b.id==='wipeyes'){$('#wipeask').close();S.past=[];lock();save();return showPast()}
