@@ -594,7 +594,7 @@ document.addEventListener('click',e=>{
   if(id==='rem'&&S.names.length>1){S.names.pop();S.wins.pop()}}
  if(b.id==='undo')undo();
  if(b.id==='new')return $('#newask').showModal();
- if(d.new){$('#newask').close();if(d.new==='cancel')return;newLeg();if(d.new==='reset'){S.names=S.names.map((n,i)=>'Player '+(i+1));S.wins=S.names.map(()=>0);S.start=0}return render()}
+ if(d.new){$('#newask').close();if(d.new==='cancel')return;$('#past').hidden=true;['#players','main'].forEach(q=>$(q).hidden=false);newLeg();if(d.new==='reset'){S.names=S.names.map((n,i)=>'Player '+(i+1));S.wins=S.names.map(()=>0);S.start=0}return render()}
  if(b.id==='full'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
  render()});
 $('#opts').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.in){e.preventDefault();e.target.nextElementSibling.click()}};
