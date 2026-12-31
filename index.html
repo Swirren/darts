@@ -98,7 +98,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 .gap{visibility:hidden}
 .p .score{line-height:.75;margin-bottom:.1em}.p .gap,.p .gap+.score+div{line-height:1}
 .bd{width:6.5em;height:6.5em}#face .bg{fill:#14231d}#face path,#face circle{stroke:#f1e6c8;stroke-width:2}#face path{fill:none}#face path.r,#face circle.r{fill:#d6402f55}#face path.g,#face circle.g{fill:#1f8a5555}#face text{fill:#a9b4a0;font-size:30px;text-anchor:middle;dominant-baseline:central}
-.bd .hit{fill:#ffd23f;stroke:#000;stroke-width:3}.bd .heat{fill:#ff7a00}.bd .dot{fill:#ffe98a;fill-opacity:.6;stroke:#000;stroke-width:1.5}
+.bd .hit{fill:#ffd23f;stroke:#000;stroke-width:3}.bd .heat{fill:#ff7a00}.bd .dot{fill:#ffe98a;fill-opacity:.6;stroke:#000;stroke-width:1.5;pointer-events:none}
 #heat{max-width:min(60em,95vw)}#heathead{display:flex;align-items:center;gap:.8em;position:sticky;top:-1em;z-index:2;margin:-1em -1.4em .4em;padding:1em 1.4em .6em;background:var(--panel)}#heathead h2{margin:0}#heathead button{flex:none}#heat>div{display:flex;flex-wrap:wrap;gap:1em;justify-content:center}#heat figure{margin:0;text-align:center;max-width:16em}#heat .bd{width:16em;height:16em}#heat figure:first-child{flex-basis:100%;max-width:100%;border-bottom:1px solid #3c5548;padding-bottom:1em}
 #bsave,#wipesave,#onesave,#resetsave{background:var(--green)}#bapply,#wipe,#wipeyes,#oneyes,#preset,#resetyes{background:var(--red)}#wipeask h2,#oneask h2,#resetask h2{color:var(--red)}#wipe:disabled{opacity:.35;cursor:default}
 #past summary{display:flex;align-items:center;gap:.5em}#past summary .line{flex:1}#past summary button{order:2;flex:none}#past summary .turns,#past summary button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:7.6em;height:2em;margin:0;padding:0;font:inherit;line-height:1;border-width:2px;border-style:solid;border-radius:6px}#past summary button{border-color:#55685d}#past summary button:hover,#past summary button:focus-visible{border-color:var(--ink)}
@@ -117,6 +117,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 #pcols{position:relative}#pbody>p{margin-bottom:.5em;min-height:14.3em}@media (max-width:500px){#pbody>p{font-size:.85em}#pheat{left:52%!important;top:-.08em;font-size:.85em}}#pheat{position:absolute;top:-.2em;left:45%;right:0}#pheat figure{margin:0;text-align:center}#pheat .bd{width:100%;max-width:11em;height:auto;aspect-ratio:1}#prange{font:inherit;color:var(--ink);background:var(--panel);border:2px solid #55685d;border-radius:6px;padding:.15em .3em;cursor:pointer}#prange:hover,#prange:focus-visible{border-color:var(--ink)}#pstats{width:min(28em,92vw);box-sizing:border-box;margin-top:5vh;margin-bottom:auto}#pstats table{table-layout:fixed}#pstats th:first-child{width:45%}#pstats th:nth-child(2){width:20%}
 #savewarn{color:var(--ink);background:var(--red);border-radius:6px;padding:.3em .6em;position:fixed;left:1vw;right:1vw;bottom:calc(1vw + env(safe-area-inset-bottom,0px));z-index:30;text-align:center}
 .p.win{background:var(--green);border-color:#ffd23f}.p.win .sub{color:var(--ink)}
+#heat .bd,#pheat .bd{overflow:visible}.heat{cursor:pointer}.quip{pointer-events:none}.quip path{fill:var(--panel);stroke:var(--ink);stroke-width:3}.quip text{fill:var(--ink);font-size:38px;text-anchor:middle;dominant-baseline:central}
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -272,16 +273,26 @@ function fillRecords(){for(const[n,o]of Object.entries(S.prof)){
   old=Object.entries(o.rec?.modes||{}).filter(([k,m])=>m.best!=null&&(timed.includes(k)&&m.extra==null||fixed.includes(k)&&!m.note));
  if(old.length){const a=(S.past||[]).filter(g=>!g.skip?.includes(n)).reduce((r,g)=>addGame(r,g,n),blankRec());
   for(const[k,m]of old){const f=a.modes[k]?.best===m.best?a.modes[k]:{};if(timed.includes(k))m.extra=f.extra||0;else m.note=f.note||''}}
+ if(o.rec)holdRecords(n,o);
  if(o.rec&&[o.rec.bull,o.rec.miss,o.rec.b25].every(v=>v!=null))continue; // already complete: no need to re-read past games
  const all=(S.past||[]).filter(g=>!g.skip?.includes(n)).reduce((r,g)=>addGame(r,g,n),blankRec());
  if(!o.rec)o.rec=all;else{o.rec.bull??=all.bull;o.rec.miss??=all.miss;o.rec.b25??=all.b25}}}
+// A record better than every listed and older game came from one that is gone: keep it with the older ones
+function holdRecords(n,p){
+ const now=S.done&&!S.done.gone&&!(S.past||[]).some(g=>g.id===S.done.id)?[S.done.game]:[], // just won, then cleared
+  known=[...now,...(S.past||[])].filter(g=>!g.skip?.includes(n)).reduce((a,g)=>addGame(a,g,n),structuredClone(p.kept||blankRec()));
+ if(p.rec.top>known.top)(p.kept??=blankRec()).top=p.rec.top;
+ for(const[k,m]of Object.entries(p.rec.modes)){
+  const o=known.modes[k],points=k===MODES.high.label||k===MODES.shanghai.label,
+   better=o?.best==null||(points?m.best>o.best||(m.best===o.best&&(m.extra||0)<(o.extra||0)):m.best<o.best);
+  if(m.best!==null&&better)(p.kept??=blankRec()).modes[k]={played:0,won:0,best:m.best,note:m.note,extra:m.extra||0}}}
 // Takes a deleted game back out of the statistics. Call after it has left S.past
 function removeGame(g){
  for(const[n,p]of Object.entries(S.prof)){
   if(g.skip?.includes(n)||!g.scores.some(x=>x.slice(0,x.lastIndexOf(': '))===n))continue;
   if(g.winner){p.g=Math.max(0,p.g-1);if(g.winner===n)p.w=Math.max(0,p.w-1)}
   const r=p.rec;if(!r)continue;
-  const d=addGame(blankRec(),g,n),rest=S.past.filter(x=>!x.skip?.includes(n)).reduce((a,x)=>addGame(a,x,n),blankRec()),less=(a,b)=>Math.max(0,a-b);
+  const d=addGame(blankRec(),g,n),rest=S.past.filter(x=>!x.skip?.includes(n)).reduce((a,x)=>addGame(a,x,n),structuredClone(p.kept||blankRec())),less=(a,b)=>Math.max(0,a-b);
   r.b25=less(r.b25,d.b25);r.bull=less(r.bull,d.bull);r.miss=less(r.miss,d.miss);r.sum=less(r.sum,d.sum);r.turns=less(r.turns,d.turns);
   if(!r.turns)r.top=0;else if(d.turns&&d.top>=r.top)r.top=rest.top;
   const m=r.modes[g.game],dm=d.modes[g.game];if(!m||!dm)continue;
@@ -381,7 +392,7 @@ function fromYaml(text){
  return block(0)}
 function saveBackup(){
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([toYaml({app:'darts',profiles:Object.fromEntries(Object.entries(S.prof).map(([n,o])=>[n,{won:o.w,played:o.g,records:o.rec||blankRec()}])),games:S.past||[]})],{type:'application/yaml'}));
+ a.href=URL.createObjectURL(new Blob([toYaml({app:'darts',profiles:Object.fromEntries(Object.entries(S.prof).map(([n,o])=>[n,{won:o.w,played:o.g,records:o.rec||blankRec(),...(o.kept&&{older:o.kept})}])),games:S.past||[]})],{type:'application/yaml'}));
  a.download='darts-backup-'+new Date().toLocaleDateString('en-CA')+'.yaml';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  $('#bmsg').textContent='Backup file: '+a.download}
@@ -389,7 +400,7 @@ function readBackup(text){
  const v=text.trim().startsWith('{')?JSON.parse(text):fromYaml(text), // .json is the earlier backup format
   prof=v.profiles??v.prof,past=v.games??v.past,str=x=>String(x??''),list=x=>Array.isArray(x)?x.map(str):[];
  if(v.app!=='darts'||!prof||!Array.isArray(past))throw 0;
- return{prof:Object.fromEntries(Object.entries(prof).map(([n,o])=>[n,{w:+(o.won??o.w)||0,g:+(o.played??o.g)||0,...(o.records&&{rec:readRec(o.records)})}])),
+ return{prof:Object.fromEntries(Object.entries(prof).map(([n,o])=>[n,{w:+(o.won??o.w)||0,g:+(o.played??o.g)||0,...(o.records&&{rec:readRec(o.records)}),...(o.older&&{kept:readRec(o.older)})}])),
   past:past.slice(0,30).map(g=>({date:str(g.date),game:str(g.game),settings:str(g.settings),winner:str(g.winner),scores:list(g.scores),turns:list(g.turns),pts:list(g.pts),skip:list(g.skip)}))}}
 function applyBackup(){
  if(!pending)return;
@@ -441,7 +452,7 @@ function heatBoard(title,list,misses){
  const count={},area={};
  for(const o of list){count[o.key]=(count[o.key]||0)+1;area[o.key]=o}
  const most=Math.max(2,...Object.values(count));
- const fill=Object.entries(count).map(([key,c])=>{const{d:{n,x},band}=area[key],heat=(c-1)/(most-1),paint=`style="fill:hsl(29 ${55+45*heat}% ${28+22*heat}%)"`,tip=`<title>${key}: ${c}</title>`;
+ const fill=Object.entries(count).map(([key,c])=>{const{d:{n,x},band}=area[key],heat=(c-1)/(most-1),paint=`data-q="${key}: ${c}" data-x="${area[key].x}" data-y="${area[key].y}" style="fill:hsl(29 ${55+45*heat}% ${28+22*heat}%)"`,tip=`<title>${key}: ${c}</title>`;
   if(n===25)return x===2?`<circle class="heat" r="15" ${paint}>${tip}</circle>`:`<path class="heat" fill-rule="evenodd" ${paint} d="M-34 0a34 34 0 1 0 68 0a34 34 0 1 0-68 0M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0">${tip}</path>`;
   return BANDS[band].map(([a,b])=>`<path class="heat" ${paint} d="${wedge(n,a,b)}">${tip}</path>`).join('')}).join('');
  const top=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,c])=>k+' ×'+c).join(', ');
@@ -523,12 +534,15 @@ function board(live){
   `<text class="${l}" x="${pt(204,i*Math.PI/10).split(' ')[0]}" y="${pt(204,i*Math.PI/10).split(' ')[1]}">${n}</text>`});
  const l=live(25)?' live':'';
  return h+`<circle data-k="b " class="g${l}" r="34"><title>Bull 25</title></circle><circle data-k="bb " class="r${l}" r="15"><title>Double bull 50</title></circle>`}
+// Holds on to the records of a game that is leaving Past Games, so deleting another game can't lose them
+function keep(g){for(const[n,p]of Object.entries(S.prof))if(!g.skip?.includes(n)&&g.scores.some(x=>x.slice(0,x.lastIndexOf(': '))===n))addGame(p.kept??=blankRec(),g,n)}
 // Saves the current game to Past Games and the statistics, and returns what Undo needs to take it back
 function record(r){
  const before=Object.fromEntries(S.names.filter(has).map(n=>[n,JSON.stringify(S.prof[n])])),id=Date.now(),
   game={id,date:new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'}),game:mode().label,settings:mode().settings.map(k=>SETTINGS[k].summary(S[k])).join(', '),winner:r.won>=0?S.names[r.won]:'',
   scores:r.P.map((p,i)=>S.names[i]+': '+(mode().result?.(p)??p.score)),turns:turnList(),pts:S.turns.map(t=>t.pts||'')},all=[game,...(S.past||[])];
  S.past=all.slice(0,30);
+ if(all[30]){for(const x of all[30].scores){const n=x.slice(0,x.lastIndexOf(': '));if(has(n))before[n]??=JSON.stringify(S.prof[n])}keep(all[30])}
  if(r.won>=0&&guest(S.names[r.won]))((S.unclaimed??={})[r.won]??=[]).push(id);
  S.names.forEach(n=>{if(has(n))addGame(S.prof[n].rec??=blankRec(),game,n)});
  if(r.won>=0){S.names.forEach(n=>{if(has(n))S.prof[n].g++});if(has(S.names[r.won]))S.prof[S.names[r.won]].w++;S.wins[r.won]++}
@@ -548,6 +562,7 @@ function mark(name){for(const g of[...(S.past||[]),S.done?.game])if(g&&!g.skip?.
 function newLeg(){sync();const r=replay();
  if(S.turns.length&&!S.done)record(r); // unfinished games
  if(r.won>=0)S.start++;
+ if(S.done&&!S.done.gone&&!(S.past||[]).some(g=>g.id===S.done.id))keep(S.done.game); // it was cleared from Past Games
  S.done=null;S.turns=[];buf=note=''}
 function enter(){
  if(replay().won>=0)return newLeg();
@@ -579,18 +594,18 @@ document.addEventListener('click',e=>{
  if(b.dataset.tab!==undefined){const open=$('#past').hidden;$('#past').hidden=!open;['#players','main'].forEach(q=>$(q).hidden=open);if(open)showPast();return}
  if(b.dataset.heat!==undefined)return showHeat(S.past[b.dataset.heat]);
  if(b.dataset.gone!==undefined){doomed=S.past[b.dataset.gone];return $('#oneask').showModal()}
- if(b.id==='oneyes'){$('#oneask').close();if(S.past.includes(doomed)){S.past=S.past.filter(g=>g!==doomed);removeGame(doomed);lock();if(S.done&&doomed.id===S.done.id)S.done.gone=true}save();return showPast()}
+ if(b.id==='oneyes'){$('#oneask').close();if(S.past.includes(doomed)){S.past=S.past.filter(g=>g!==doomed);removeGame(doomed);lock();if(S.done&&doomed.id===S.done.id)S.done.gone=true}return render()}
  if(b.id==='wipe')return $('#wipeask').showModal();
  if(b.id==='wipesave'||b.id==='onesave'){$('#wipeask').close();$('#oneask').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
- if(b.id==='wipeyes'){$('#wipeask').close();S.past=[];lock();save();return showPast()}
+ if(b.id==='wipeyes'){$('#wipeask').close();(S.past||[]).filter(g=>!S.done||g.id!==S.done.id).forEach(keep);S.past=[];lock();save();return showPast()}
  if(b.id==='preset'){$('#resetyes').dataset.who=b.dataset.who;
   $('#resetask p').textContent='This permanently resets all statistics for '+b.dataset.who+' to zero, including games won. The profile and saved games are kept.';
   return $('#resetask').showModal()}
  if(b.id==='resetsave'){$('#resetask').close();$('#pstats').close();pending=null;$('#bmsg').textContent='';$('#bapply').hidden=true;return showProfs()}
  if(b.id==='resetyes'){const n=b.dataset.who;$('#resetask').close();
-  Object.assign(S.prof[n],{w:0,g:0,rec:blankRec()});
+  Object.assign(S.prof[n],{w:0,g:0,rec:blankRec(),kept:undefined});
   mark(n);
-  save();if($('#profs').open)showProfs();return showStats(n)}
+  render();if($('#profs').open)showProfs();return showStats(n)}
  if(b.id==='close')return $('#info').close();
  if(b.id==='keep')return $('#ask').close();
  if(b.id==='yes'){$('#ask').close();S.turns.pop();buf=note='';return render()}
@@ -660,6 +675,16 @@ $('#side').value=S.side||0;narrow();
 $('#side').onchange=e=>{S.side=+e.target.value;narrow();save();e.target.blur()};
 $('#drop').onchange=e=>{S.drop=+e.target.value;lower();save();e.target.blur()};
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs><g id="face">'+face()+'</g></defs></svg>'); // shared by every mini board
+// Click a heatmap dot or its space for a small box with its hit count. Click again or elsewhere to close it
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-q]'),old=document.querySelector('.quip'),same=old?.from===a;
+ old?.remove();if(!a||same)return;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.setAttribute('class','quip');g.from=a;g.innerHTML=`<path/><text>${a.dataset.q}</text>`;
+ a.closest('svg').append(g);
+ const x=+a.dataset.x,y=+a.dataset.y,w=g.lastChild.getComputedTextLength()+32,mid=Math.max(w/2-225,Math.min(225-w/2,x));
+ g.lastChild.setAttribute('x',mid);g.lastChild.setAttribute('y',y-43);
+ g.firstChild.setAttribute('d',`M${mid-w/2} ${y-68}h${w}v50H${x+10}L${x} ${y-8}L${x-10} ${y-18}H${mid-w/2}Z`)});
 addEventListener('storage',e=>{if(e.key==='darts')location.reload()}); // another tab saved: don't overwrite it
 fillRecords();
 render();
