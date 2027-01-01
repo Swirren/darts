@@ -276,7 +276,7 @@ function showStats(name){
   Object.values(MODES).map(m=>{const d=r.modes[m.label],points=m===MODES.high||m===MODES.shanghai,
     note=d?.extra?(d.note||m.rounds()+' rounds')+' (+'+d.extra+' tiebreak)':d?.note; // bonus rounds go by the rounds line
    return `<tr><td>${m.label}</td><td>${d?.played?d.won+' of '+d.played:'–'}</td><td>${d&&d.best!==null?d.best+(points?' points':d.best===1?' turn':' turns'):'–'}${note?sub(esc(statNote(note))):''}</td></tr>`}).join('')+
-  '</table>'+sub('Turn statistics cover 301, 501, Custom to 0, and High Score. Turn statistics cover 301, 501, Custom to 0, and High Score. Games older than the last 30 saved are recorded to the profile and only able to be remove via manual save file editing or the Reset Statistics button.')}
+  '</table>'+sub('Turn statistics cover 301, 501, Custom to 0, and High Score. Games older than the last 30 saved are recorded to the profile and only able to be remove via manual save file editing or the Reset Statistics button.')}
  $('#pheat').innerHTML=name?playerHeat(name):'';
  const reset=$('#preset');reset.hidden=!name;reset.dataset.who=name||''; if(!$('#pstats').open)$('#pstats').showModal()}
 $('#games').innerHTML=Object.entries(MODES).map(([g,m])=>`<button data-game="${g}">${m.label}</button>`).join('');
