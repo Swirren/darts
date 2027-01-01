@@ -104,6 +104,14 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 #heat .bd,#pheat .bd{overflow:visible}.heat{cursor:pointer}.quip{pointer-events:none}.quip path{fill:var(--panel);stroke:var(--ink);stroke-width:3}.quip text{fill:var(--ink);font-size:38px;text-anchor:middle;dominant-baseline:central}
 #newask [data-new=keep]{background:var(--green)}
 dialog hr{border:0;border-top:1px solid #3c5548;margin:.6em 0}
+/* Draw the date range list inside the page so tab casting shows it */
+#prange,#prange::picker(select){appearance:base-select}
+#prange{font:inherit;color:var(--ink);background:var(--panel);border:2px solid #55685d;border-radius:6px;padding:.2em .6em}
+#prange::picker(select){color:var(--ink);background:var(--panel);border:1px solid #55685d;border-radius:6px}
+#prange option::checkmark{content:"\25B6\FE0E"}
+#prange::picker-icon{content:"\25B6\FE0E";order:-1;margin:0 .6em 0 0;transition:rotate .15s}
+#prange:hover::picker-icon,#prange:open::picker-icon{rotate:90deg}
+#prange option{padding:.35em .6em}#prange option:hover,#prange option:focus-visible{background:#35533f}
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
