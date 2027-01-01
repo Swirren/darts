@@ -41,7 +41,7 @@ dialog{background:var(--panel);color:var(--ink);border:2px solid var(--ink);bord
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 .4em}
 aside{width:min(100%,320px);height:60vh;overflow-y:auto;background:var(--panel);border-radius:8px;padding:0 .8em}
 aside h3{margin:.5em 0}#feed{list-style:none;margin:0;padding:0}#feed li,#past li{padding:.25em 0;border-top:1px solid #3c5548}
-#past{max-width:50em;margin:1em auto}#past details{background:var(--panel);border-radius:8px;padding:.6em 1em;margin-bottom:.5em}
+#past{max-width:50em;margin:1em auto;border-top:1px solid #3c5548}#past details{background:var(--panel);border-radius:8px;padding:.6em 1em;margin-bottom:.5em}
 [hidden]{display:none!important}
 .name::after{content:"\270E";margin-left:.35em;font-size:.7em;color:var(--dim)}.name:hover::after{color:var(--ink)}
 header{flex-direction:column-reverse!important}header>*{justify-content:center}header>.grp{margin:0;flex-wrap:wrap}
@@ -103,6 +103,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 .p.win{background:var(--green);border-color:#ffd23f}.p.win .sub{color:var(--ink)}
 #heat .bd,#pheat .bd{overflow:visible}.heat{cursor:pointer}.quip{pointer-events:none}.quip path{fill:var(--panel);stroke:var(--ink);stroke-width:3}.quip text{fill:var(--ink);font-size:38px;text-anchor:middle;dominant-baseline:central}
 #newask [data-new=keep]{background:var(--green)}
+dialog hr{border:0;border-top:1px solid #3c5548;margin:.6em 0}
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -121,16 +122,16 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 <dialog id="heat"><span id="heathead"><button data-shut>Close</button><h2>Heatmap</h2></span><div></div></dialog>
 <dialog id="oneask"><h2>Are you sure?</h2><p>This permanently deletes this saved game, its heatmaps and its player statistics. Profiles are kept.</p><button data-shut>Cancel</button> <button id="onesave">Back up in Profiles</button> <button id="oneyes">Delete saved game</button></dialog>
 <dialog id="wipeask"><h2>Are you sure?</h2><p>This clears current saved games and their heatmaps, which retroactively includes each profile's Last Games heatmap. Profiles and all other player statistics are kept.</p><button data-shut>Cancel</button> <button id="wipesave">Back up in Profiles</button> <button id="wipeyes">Delete saved games</button></dialog>
-<dialog id="info"><h2></h2><div></div><button id="close">Close</button></dialog>
+<dialog id="info"><h2></h2><hr><div></div><hr><button id="close">Close</button></dialog>
 <dialog id="newask"><h2>Start a new game?</h2><p>KEEP names to start a new game with the SAME profiles.<br>RESET names to start a new game with BLANK profiles.<span class="sub" style="display:block">Games won on named profiles are saved before resetting!</span></p><button data-new="keep">Keep names</button> <button data-new="reset">Reset names</button> <button data-new="cancel">Cancel</button></dialog>
-<dialog id="modes"><h2>Gamemode</h2><p class="warn" aria-live="polite"></p><nav id="games" aria-label="Gamemode"></nav><button data-shut>Cancel</button></dialog>
-<dialog id="sets"><h2>Game Settings</h2><p class="warn" aria-live="polite"></p>
+<dialog id="modes"><h2>Gamemode</h2><hr><p class="warn" aria-live="polite"></p><nav id="games" aria-label="Gamemode"></nav><hr><button data-shut>Cancel</button></dialog>
+<dialog id="sets"><h2>Game Settings</h2><hr><p class="warn" aria-live="polite"></p>
 <div id="opts"></div>
-<button data-shut>Done</button></dialog>
+<hr><button data-shut>Done</button></dialog>
 <dialog id="who"><h2>Who’s playing?</h2><div id="list"></div><p><input id="nn" maxlength="14" placeholder="New name" aria-label="New name"> <button data-save>Add player</button></p><button data-shut>Cancel</button></dialog>
 <dialog id="resetask"><h2>Are you sure?</h2><p></p><button data-shut>Cancel</button> <button id="resetsave">Back up in Profiles</button> <button id="resetyes">Reset statistics</button></dialog>
-<dialog id="pstats"><h2>Player statistics</h2><div id="pwho"></div><div id="pcols"><div id="pbody"></div><div id="pheat"></div></div><p style="display:flex;justify-content:space-between;gap:.5em"><button data-shut>Close</button> <button id="preset">Reset Statistics</button></p></dialog>
-<dialog id="profs"><h2>Player profiles</h2><div id="stats"></div><p><button id="bsave">Save backup</button> <button id="bload">Restore backup</button><input type="file" id="bfile" accept=".yaml,.yml" hidden></p><p id="bmsg" aria-live="polite"></p><p><button id="bapply" hidden>Replace saved data</button></p><p><button data-shut>Close</button></p></dialog>
+<dialog id="pstats"><div style="display:flex;align-items:center;gap:.8em;margin-bottom:.4em"><button data-shut><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em;pointer-events:none"><path d="M20 12H4M11 5l-7 7 7 7"/></svg> Back</button><h2 style="margin:0">Player statistics</h2></div><hr><div id="pwho"></div><hr><div id="pcols"><div id="pbody"></div><div id="pheat"></div></div><hr><p style="display:flex;justify-content:space-between;gap:.5em"><button data-home>Close</button> <button id="preset">Reset Statistics</button></p></dialog>
+<dialog id="profs"><h2>Player profiles</h2><hr><div id="stats"></div><hr><p><button id="bsave">Save backup</button> <button id="bload">Restore backup</button><input type="file" id="bfile" accept=".yaml,.yml" hidden></p><p id="bmsg" aria-live="polite"></p><p><button id="bapply" hidden>Replace saved data</button></p><hr><p><button data-shut>Close</button></p></dialog>
 <dialog id="ask"><h2>Undo the previous turn?</h2><p></p><button id="keep">Keep it</button> <button id="yes">Undo turn</button></dialog>
 <script>
 const $=s=>document.querySelector(s),T=[20,19,18,17,16,15,25];
@@ -224,7 +225,7 @@ function sit(name){
  S.names[seat]=name;S.wins[seat]=0;$('#who').close();render()}
 function showProfs(){
  const list=Object.keys(S.prof);
- $('#stats').innerHTML=list.length?'<table><tr><th></th><th>Name</th><th>Games won</th><th>Played</th><th></th></tr>'+list.map((n,i)=>`<tr><td><button data-stat="${i}" aria-label="Statistics for ${esc(n).replace(/"/g,'&quot;')}" style="padding:.15em .35em"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></button></td><td>${esc(n)}</td><td>${S.prof[n].w}</td><td>${S.prof[n].g}</td><td>${S.names.includes(n)?'Playing now':`<button data-del="${i}">Delete</button>`}</td></tr>`).join('')+'</table>':'<p>No profiles yet. Click a player’s name to add one.</p>';
+ $('#stats').innerHTML=list.length?'<table><tr><th>Stats</th><th>Name</th><th>Games won</th><th>Played</th><th></th></tr>'+list.map((n,i)=>`<tr><td><button data-stat="${i}" aria-label="Statistics for ${esc(n).replace(/"/g,'&quot;')}" style="padding:.15em .35em"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></button></td><td>${esc(n)}</td><td>${S.prof[n].w}</td><td>${S.prof[n].g}</td><td>${S.names.includes(n)?'Playing now':`<button data-del="${i}">Delete</button>`}</td></tr>`).join('')+'</table>':'<p>No profiles yet. Click a player’s name to add one.</p>';
  if(!$('#profs').open)$('#profs').showModal()}
 // Player statistics are kept in each profile (rec), so they outlast the 30 saved games
 const blankRec=()=>({top:0,sum:0,turns:0,b25:0,bull:0,miss:0,modes:{}});
@@ -277,7 +278,7 @@ function showStats(name){
   Object.values(MODES).map(m=>{const d=r.modes[m.label],points=m===MODES.high||m===MODES.shanghai,
     note=d?.extra?(d.note||m.rounds()+' rounds')+' (+'+d.extra+' tiebreak)':d?.note; // bonus rounds go by the rounds line
    return `<tr><td>${m.label}</td><td>${d?.played?d.won+' of '+d.played:'–'}</td><td>${d&&d.best!==null?d.best+(points?' points':d.best===1?' turn':' turns'):'–'}${note?sub(esc(statNote(note))):''}</td></tr>`}).join('')+
-  '</table>'+sub('Turn statistics cover 301, 501, Custom to 0, and High Score.<br>Games older than the last 30 saved are recorded to the profile and only able to be removed via manual save file editing or Reset Statistics.')}
+  '</table><hr>'+sub('Turn statistics cover 301, 501, Custom to 0, and High Score.<br>Games older than the last 30 saved are recorded to the profile and only able to be removed via manual save file editing or Reset Statistics.')}
  $('#pheat').innerHTML=name?playerHeat(name):'';
  const reset=$('#preset');reset.hidden=!name;reset.dataset.who=name||''; if(!$('#pstats').open)$('#pstats').showModal()}
 $('#games').innerHTML=Object.entries(MODES).map(([g,m])=>`<button data-game="${g}">${m.label}</button>`).join('');
@@ -569,6 +570,7 @@ document.addEventListener('click',e=>{
  if(b.id==='close')return $('#info').close();
  if(b.id==='keep')return $('#ask').close();
  if(b.id==='yes'){$('#ask').close();S.turns.pop();buf=note='';return render()}
+ if(b.dataset.home!==undefined){$('#pstats').close();$('#profs').close();$('#past').hidden=true;['#players','main'].forEach(q=>$(q).hidden=false);return render()}
  if(b.dataset.shut!==undefined)return b.closest('dialog').close();
  if(b.dataset.save!==undefined)return sit($('#nn').value);
  if(b.dataset.pick!==undefined)return sit(Object.keys(S.prof)[b.dataset.pick]);
