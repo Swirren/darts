@@ -81,7 +81,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 .gap{visibility:hidden}
 .p .score{line-height:.75;margin-bottom:.1em}.p .gap,.p .gap+.score+div{line-height:1}
 .bd{width:6.5em;height:6.5em}#face .bg{fill:#14231d}#face path,#face circle{stroke:#f1e6c8;stroke-width:2}#face path{fill:none}#face path.r,#face circle.r{fill:#d6402f55}#face path.g,#face circle.g{fill:#1f8a5555}#face text{fill:#a9b4a0;font-size:30px;text-anchor:middle;dominant-baseline:central}
-.bd .hit{fill:#ffd23f;stroke:#000;stroke-width:3}.bd .heat{fill:#ff7a00}.bd .dot{fill:#ffe98a;fill-opacity:.6;stroke:#000;stroke-width:1.5;pointer-events:none}
+.bd .hit{fill:#ffd23f;stroke:#000;stroke-width:3}.bd .heat{fill:#ff7a00}.bd .dot{fill:#ffe98a;fill-opacity:.6;stroke:#000;stroke-width:1.5;cursor:pointer}.bd .dot.lit{stroke:var(--ink);stroke-width:3}.bd .heat.lit{fill:#f1e6c8aa!important}
 #heat{max-width:min(60em,95vw)}#heathead{display:flex;align-items:center;gap:.8em;position:sticky;top:-1em;z-index:2;margin:-1em -1.4em .4em;padding:1em 1.4em .6em;background:var(--panel)}#heathead h2{margin:0}#heathead button{flex:none}#heat>div{display:flex;flex-wrap:wrap;gap:1em;justify-content:center}#heat figure{margin:0;text-align:center;max-width:16em}#heat .bd{width:16em;height:16em}#heat figure:first-child{flex-basis:100%;max-width:100%;border-bottom:1px solid #3c5548;padding-bottom:1em}
 #bsave,#wipesave,#onesave,#resetsave{background:var(--green)}#bapply,#wipe,#wipeyes,#oneyes,#preset,#resetyes{background:var(--red)}#wipeask h2,#oneask h2,#resetask h2{color:var(--red)}#wipe:disabled{opacity:.35;cursor:default}
 #past summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5em;padding:.6em 1em;border-radius:8px}#past summary::-webkit-details-marker{display:none}#past summary .line{display:contents}#past summary .mid{margin:0 auto;text-align:center}
@@ -102,6 +102,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 #savewarn{color:var(--ink);background:var(--red);border-radius:6px;padding:.3em .6em;position:fixed;left:1vw;right:1vw;bottom:calc(1vw + env(safe-area-inset-bottom,0px));z-index:30;text-align:center}
 .p.win{background:var(--green);border-color:#ffd23f}.p.win .sub{color:var(--ink)}
 #heat .bd,#pheat .bd{overflow:visible}.heat{cursor:pointer}.quip{pointer-events:none}.quip path{fill:var(--panel);stroke:var(--ink);stroke-width:3}.quip text{fill:var(--ink);font-size:38px;text-anchor:middle;dominant-baseline:central}
+#newask [data-new=keep]{background:var(--green)}
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -121,7 +122,7 @@ header>.grp:not(.tools){flex-wrap:nowrap;font-size:.84em;max-width:100%}header>.
 <dialog id="oneask"><h2>Are you sure?</h2><p>This permanently deletes this saved game, its heatmap and its player statistics, including games won. Profiles are kept.</p><button data-shut>Cancel</button> <button id="onesave">Back up in Profiles</button> <button id="oneyes">Delete saved game</button></dialog>
 <dialog id="wipeask"><h2>Are you sure?</h2><p>This permanently deletes all saved games and their heatmaps. Profiles and player statistics are kept.</p><button data-shut>Cancel</button> <button id="wipesave">Back up in Profiles</button> <button id="wipeyes">Delete saved games</button></dialog>
 <dialog id="info"><h2></h2><div></div><button id="close">Close</button></dialog>
-<dialog id="newask"><h2>Start a new game?</h2><p>Reset names goes back to Player 1, Player 2 and so on. Saved profiles keep their games won.</p><button data-new="keep">Keep names</button> <button data-new="reset">Reset names</button> <button data-new="cancel">Cancel</button></dialog>
+<dialog id="newask"><h2>Start a new game?</h2><p>KEEP names to start a new game with the SAME profiles.<br>RESET names to start a new game with BLANK profiles.<span class="sub" style="display:block">Games won on named profiles are saved before resetting!</span></p><button data-new="keep">Keep names</button> <button data-new="reset">Reset names</button> <button data-new="cancel">Cancel</button></dialog>
 <dialog id="modes"><h2>Gamemode</h2><p class="warn" aria-live="polite"></p><nav id="games" aria-label="Gamemode"></nav><button data-shut>Cancel</button></dialog>
 <dialog id="sets"><h2>Game Settings</h2><p class="warn" aria-live="polite"></p>
 <div id="opts"></div>
@@ -276,7 +277,7 @@ function showStats(name){
   Object.values(MODES).map(m=>{const d=r.modes[m.label],points=m===MODES.high||m===MODES.shanghai,
     note=d?.extra?(d.note||m.rounds()+' rounds')+' (+'+d.extra+' tiebreak)':d?.note; // bonus rounds go by the rounds line
    return `<tr><td>${m.label}</td><td>${d?.played?d.won+' of '+d.played:'–'}</td><td>${d&&d.best!==null?d.best+(points?' points':d.best===1?' turn':' turns'):'–'}${note?sub(esc(statNote(note))):''}</td></tr>`}).join('')+
-  '</table>'+sub('Turn statistics cover 301, 501, Custom to 0, and High Score. Games older than the last 30 saved are recorded to the profile and only able to be removed via manual save file editing or the Reset Statistics button.')}
+  '</table>'+sub('Turn statistics cover 301, 501, Custom to 0, and High Score.<br>Games older than the last 30 saved are recorded to the profile and only able to be removed via manual save file editing or Reset Statistics.')}
  $('#pheat').innerHTML=name?playerHeat(name):'';
  const reset=$('#preset');reset.hidden=!name;reset.dataset.who=name||''; if(!$('#pstats').open)$('#pstats').showModal()}
 $('#games').innerHTML=Object.entries(MODES).map(([g,m])=>`<button data-game="${g}">${m.label}</button>`).join('');
@@ -319,6 +320,8 @@ function checkout(s){
  for(const a of all)for(const f of fin)if(a[1]+f[1]===s)return a[0]+' '+f[0];
  for(const a of all)for(const b of all)for(const f of fin)if(a[1]+b[1]+f[1]===s)return a[0]+' '+b[0]+' '+f[0];
  return''}
+// how many finished or unfinished games are kept, and the Past Games heading that shows the count
+const MAXPAST=30,pastTitle=()=>`Past Games (${S.past?.length||0} saved / ${MAXPAST} max)`;
 function save(){let ok=true;try{localStorage.setItem('darts',JSON.stringify(S))}catch(e){ok=false}$('#savewarn').hidden=ok}
 const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const turnList=()=>S.turns.map((t,i)=>S.names[(S.start+i)%S.names.length]+': '+neat(t.text));
@@ -362,7 +365,7 @@ function readBackup(text){
   prof=v.profiles,past=v.games,str=x=>String(x??''),list=x=>Array.isArray(x)?x.map(str):[];
  if(v.app!=='darts'||!prof||!Array.isArray(past))throw 0;
  return{prof:Object.fromEntries(Object.entries(prof).map(([n,o])=>[n,{w:+o.won||0,g:+o.played||0,...(o.records&&{rec:readRec(o.records)}),...(o.older&&{kept:readRec(o.older)})}])),
-  past:past.slice(0,30).map(g=>({date:str(g.date),game:str(g.game),settings:str(g.settings),winner:str(g.winner),scores:list(g.scores),turns:list(g.turns),skip:list(g.skip)}))}}
+  past:past.slice(0,MAXPAST).map(g=>({date:str(g.date),game:str(g.game),settings:str(g.settings),winner:str(g.winner),scores:list(g.scores),turns:list(g.turns),skip:list(g.skip)}))}}
 function applyBackup(){
  if(!pending)return;
  if(replay().won>=0){S.start++;S.turns=[];S.done=null} // a finished game must not be added to the restored data
@@ -409,7 +412,7 @@ function heatSvg(list){
  const fill=Object.entries(count).map(([key,c])=>{const{d:{n,x},band}=area[key],heat=(c-1)/(most-1),paint=`data-q="${key}: ${c}" data-x="${area[key].x}" data-y="${area[key].y}" style="fill:hsl(29 ${55+45*heat}% ${28+22*heat}%)"`,tip=`<title>${key}: ${c}</title>`;
   if(n===25)return x===2?`<circle class="heat" r="15" ${paint}>${tip}</circle>`:`<path class="heat" fill-rule="evenodd" ${paint} d="M-34 0a34 34 0 1 0 68 0a34 34 0 1 0-68 0M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0">${tip}</path>`;
   return BANDS[band].map(([a,b])=>`<path class="heat" ${paint} d="${wedge(n,a,b)}">${tip}</path>`).join('')}).join('');
- return mini(list.map(o=>`<circle class="dot" cx="${o.x}" cy="${o.y}" r="7"/>`).join(''),fill)}
+ return mini(list.map(o=>`<circle class="dot" cx="${o.x}" cy="${o.y}" r="7" data-q="${o.key}: ${count[o.key]}" data-x="${area[o.key].x}" data-y="${area[o.key].y}"><title>${o.key}: ${count[o.key]}</title></circle>`).join(''),fill)}
 function heatBoard(title,list,misses){
  const count={};for(const o of list)count[o.key]=(count[o.key]||0)+1;
  const top=Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,c])=>k+' ×'+c).join(', ');
@@ -437,7 +440,7 @@ function showHeat(g){
  $('#heat').showModal();$('#heat').scrollTop=0}
 function showPast(){
  shown=S.past;
- $('#past').innerHTML='<p><button data-tab><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em;pointer-events:none"><path d="M20 12H4M11 5l-7 7 7 7"/></svg> Back to game</button></p><h2>Past Games</h2>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button><button data-gone="${j}" aria-label="Delete this game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span class="turns">Show Turns</span></summary><p>${g.scores.map(esc).join('<br>')}</p><ol data-turns="${j}"></ol></details>`).join('')||'<p>No past games yet.</p>')+`<p>A finished game is saved here as soon as someone wins, and an unfinished one when you start the next game.</p><p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
+ $('#past').innerHTML='<p><button data-tab><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em;pointer-events:none"><path d="M20 12H4M11 5l-7 7 7 7"/></svg> Back to game</button></p><h2>'+pastTitle()+'</h2>'+((S.past||[]).map((g,j)=>`<details><summary><span class="line"><span class="sub">${esc(when(g.date))}</span><span class="mid">[${esc(g.game)}]${g.settings?' - ('+esc(g.settings)+')':''}, ${g.winner?esc(g.winner)+' won':'not finished'}</span></span><button data-heat="${j}">Heatmap</button><button data-gone="${j}" aria-label="Delete this game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span class="turns">Show Turns</span></summary><p>${g.scores.map(esc).join('<br>')}</p><ol data-turns="${j}"></ol></details>`).join('')||'<p>No past games yet.</p>')+`<p>A finished game is saved here as soon as someone wins, and an unfinished one when you start the next game.</p>${sub(`Games older than the last ${MAXPAST} saved are recorded to each respective player's profile statistics and only able to be removed via manual save file editing or the Reset Statistics button in Profiles.`)}<p><button id="wipe"${S.past?.length?'':' disabled'}>Clear Saved Games</button></p>`}
 // A game's turns and boards are built the first time it is opened ('toggle' does not bubble, so capture it)
 $('#past').addEventListener('toggle',e=>{const list=e.target.open&&e.target.querySelector('ol[data-turns]');
  if(!list||list.childElementCount)return;
@@ -498,12 +501,12 @@ function record(r){
  const before=Object.fromEntries(S.names.filter(has).map(n=>[n,JSON.stringify(S.prof[n])])),id=Date.now(),
   game={id,date:new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'}),game:mode().label,settings:mode().settings.map(k=>SETTINGS[k].summary(S[k])).join(', '),winner:r.won>=0?S.names[r.won]:'',
   scores:r.P.map((p,i)=>S.names[i]+': '+(mode().result?.(p)??p.score)),turns:turnList()},all=[game,...(S.past||[])];
- S.past=all.slice(0,30);
- if(all[30]){for(const x of all[30].scores){const n=x.slice(0,x.lastIndexOf(': '));if(has(n))before[n]??=JSON.stringify(S.prof[n])}keep(all[30])}
+ S.past=all.slice(0,MAXPAST);
+ if(all[MAXPAST]){for(const x of all[MAXPAST].scores){const n=x.slice(0,x.lastIndexOf(': '));if(has(n))before[n]??=JSON.stringify(S.prof[n])}keep(all[MAXPAST])}
  if(r.won>=0&&guest(S.names[r.won]))((S.unclaimed??={})[r.won]??=[]).push(id);
  S.names.forEach(n=>{if(has(n))addGame(S.prof[n].rec??=blankRec(),game,n)});
  if(r.won>=0){S.names.forEach(n=>{if(has(n))S.prof[n].g++});if(has(S.names[r.won]))S.prof[S.names[r.won]].w++;S.wins[r.won]++}
- return{id,seat:r.won,game,before,dropped:all[30]||null}}
+ return{id,seat:r.won,game,before,dropped:all[MAXPAST]||null}}
 // The winning turn was undone. An exact snapshot is used unless saved data has changed since the win
 function unrecord(){const{id,seat,game,before,dropped,gone}=S.done,g=(S.past||[]).find(x=>x.id===id);
  S.past=(S.past||[]).filter(x=>x!==g);
@@ -641,6 +644,10 @@ document.addEventListener('click',e=>{
  const x=+a.dataset.x,y=+a.dataset.y,w=g.lastChild.getComputedTextLength()+32,mid=Math.max(w/2-225,Math.min(225-w/2,x));
  g.lastChild.setAttribute('x',mid);g.lastChild.setAttribute('y',y-43);
  g.firstChild.setAttribute('d',`M${mid-w/2} ${y-68}h${w}v50H${x+10}L${x} ${y-8}L${x-10} ${y-18}H${mid-w/2}Z`)});
+// Hovering a heatmap space or one of its dots lights the space and all its dots
+for(const type of ['pointerover','pointerout'])document.addEventListener(type,e=>{
+ const a=e.target.closest('[data-q]');
+ a?.closest('svg').querySelectorAll(`[data-q="${a.dataset.q}"]`).forEach(p=>p.classList.toggle('lit',type==='pointerover'))});
 addEventListener('storage',e=>{if(e.key==='darts')location.reload()}); // another tab saved: don't overwrite it
 render();
 </script></body></html>
