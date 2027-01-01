@@ -112,6 +112,11 @@ dialog hr{border:0;border-top:1px solid #3c5548;margin:.6em 0}
 #prange::picker-icon{content:"\25B6\FE0E";order:-1;margin:0 .6em 0 0;transition:rotate .15s}
 #prange:hover::picker-icon,#prange:open::picker-icon{rotate:90deg}
 #prange option{padding:.35em .6em}#prange option:hover,#prange option:focus-visible{background:#35533f}
+.lastturn{display:inline-block;margin-left:.4em;padding:0 .5em;border-radius:1em;background:#ffd23f;color:#14231c;text-transform:uppercase;font-size:.85em}
+.p .score.done{opacity:.4}
+/* drawn in the page, unlike a title tooltip, so tab casting shows it */
+.star{position:relative;margin-right:.3em;font-size:.8em;color:var(--dim)}
+.star:hover::after{content:"This player went first";position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;padding:.3em .6em;border:1px solid #55685d;border-radius:6px;background:var(--panel);color:var(--ink);font:400 1rem/1.3 sans-serif}
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -471,10 +476,16 @@ function render(){
  const{P,cur,won,round}=replay();
  $('#players').innerHTML=P.map((p,i)=>{
   // the line under the score, repeated invisibly above it so both gaps match
-  const mid=mode().note(p,{won,round,isTurn:i===cur&&won<0});
-  return `<div class="p ${i===won?'win':i===cur&&won<0?'turn':''}"><div class="name" data-name="${i}"></div><div class="sub">Games won: ${has(S.names[i])?S.prof[S.names[i]].w:S.wins[i]}</div><div class="gap" aria-hidden="true">${mid}</div><div class="score">${mode().show?.(p)??p.score}</div>`+mid+
+  const note=mode().note(p,{won,round,isTurn:i===cur&&won<0});
+  // round-limited games: flag a player's final turn, then dim their score once they've thrown it (or the tiebreak turn)
+  const rounds=mode().rounds?.(),thrown=Math.ceil((S.turns.length-(i-S.start%P.length+P.length)%P.length)/P.length);
+  const done=rounds&&won<0&&thrown>=Math.max(rounds,round);
+  const final=rounds&&won<0&&!done&&round===rounds?' <b class="lastturn">Last turn</b>':'';
+  const mid=note.replace('</div>',final+'</div>'); // badge sits beside the round count
+  return `<div class="p ${i===won?'win':i===cur&&won<0?'turn':''}"><div class="name${P.length>1&&i===S.start%P.length?' first':''}" data-name="${i}"></div><div class="sub">Games won: ${has(S.names[i])?S.prof[S.names[i]].w:S.wins[i]}</div><div class="gap" aria-hidden="true">${mid}</div><div class="score${done?' done':''}">${mode().show?.(p)??p.score}</div>`+mid+
   `<div class="sub">Last: ${p.last?`${p.last} (${signed(p.diff)})`:'none'}</div></div>`}).join('');
- document.querySelectorAll('[data-name]').forEach(e=>e.textContent=S.names[e.dataset.name]);
+ document.querySelectorAll('[data-name]').forEach(e=>{e.textContent=S.names[e.dataset.name];
+  if(e.classList.contains('first'))e.insertAdjacentHTML('afterbegin','<span class="star" role="img" aria-label="This player went first">⚑</span>')});
  $('#entry').innerHTML=boxes(won,won<0&&mode().note(P[cur],{won,round,isTurn:true}).includes('Checkout:')?P[cur].score:0);
  $('#undoturn').disabled=!S.turns.length||!!buf.trim();
  $('#pad [data-k=del]').disabled=!buf.trim();
