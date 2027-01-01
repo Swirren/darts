@@ -7,6 +7,7 @@ profiles:
       top: 110
       sum: 572
       turns: 22
+      "b25": 1
       bull: 0
       miss: 9
       modes:
@@ -14,12 +15,13 @@ profiles:
           played: 1
           won: 1
           best: 14
-          note: ""
+          note: "double out off"
         "High Score":
           played: 1
           won: 1
           best: 271
           note: "8 rounds"
+          extra: 0
 games:
   - id: 1798659105713
     date: "Dec 30, 2026, 2:31 PM"
@@ -37,15 +39,6 @@ games:
       - "Swirren: S4i S2i S9i"
       - "Swirren: S10i S7i S11i"
       - "Swirren: S17o S2i S15i"
-    pts:
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
   - id: 1798658015867
     date: "Dec 30, 2026, 2:13 PM"
     game: "301"
@@ -68,18 +61,3 @@ games:
       - "Swirren: S6o M M"
       - "Swirren: S17o S6i S1o"
       - "Swirren: M S3i S4i"
-    pts:
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
-      - ""
