@@ -120,6 +120,7 @@ dialog hr{border:0;border-top:1px solid #3c5548;margin:.6em 0}
 #past button[data-resume]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.6em;height:1.6em;min-width:0;min-height:0;margin:0 0 0 .4em;padding:0;border-radius:4px;font-size:.7em;line-height:1;vertical-align:middle}
 #resumeyes{background:var(--green);border-color:var(--green);color:#fff}
 #board circle.aim{fill:var(--green);stroke:var(--ink);stroke-width:3}#board circle.aim+text{fill:var(--ink);font-weight:700}
+.p .gap{display:none} /* score sits directly under Games won */
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -151,7 +152,7 @@ dialog hr{border:0;border-top:1px solid #3c5548;margin:.6em 0}
 <dialog id="profs"><h2>Player profiles</h2><hr><div id="stats"></div><hr><p><button id="bsave">Save backup</button> <button id="bload">Restore backup</button><input type="file" id="bfile" accept=".yaml,.yml" hidden></p><p id="bmsg" aria-live="polite"></p><p><button id="bapply" hidden>Replace saved data</button></p><hr><p><button data-shut>Close</button></p></dialog>
 <dialog id="ask"><h2>Undo the previous turn?</h2><p></p><button id="keep">Keep it</button> <button id="yes">Undo turn</button></dialog>
 <script>
-const $=s=>document.querySelector(s),T=[20,19,18,17,16,15,25];
+const $=s=>document.querySelector(s),T=[15,16,17,18,19,20,25];
 let S={game:'501',dbl:false,names:['Player 1','Player 2'],wins:[0,0],start:0,turns:[]},buf='',note='',armed='';
 try{const v=JSON.parse(localStorage.getItem('darts'));if(v&&v.names)S=v}catch(e){}
 const tn=n=>n>20?'Bull':n;
@@ -506,20 +507,23 @@ function render(){
  $('#rem').disabled=S.names.length<=1;$('#add').disabled=S.names.length>=6;
  document.querySelectorAll('.warn').forEach(e=>e.textContent=note);
  const live=mode().live?.(P[cur],round)??(()=>false);
- $('#board').innerHTML=board(live);
+ // numbers that get a green circle: the target in Around the clock and Shanghai, the ones still to close in Cricket
+ const hits=n=>buf.trim().split(/\s+/).reduce((a,w)=>{const d=dart(w);return a+(d&&d.n===n?d.x:0)},P[cur].marks[n]||0);
+ const aim=S.game==='clock'||S.game==='shanghai'?live:S.game==='cricket'?n=>T.includes(n)&&hits(n)<3:()=>false;
+ $('#board').innerHTML=board(live,aim);
  save()}
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-function board(live){
+function board(live,aim){
  const pt=(r,a)=>(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1);
  const seg=(a,b,i,o,k,cls,label)=>`<path data-k="${k} " class="${cls}" d="M${pt(o,a)}A${o} ${o} 0 0 1 ${pt(o,b)}L${pt(i,b)}A${i} ${i} 0 0 0 ${pt(i,a)}Z"><title>${label}</title></path>`;
  let h='';
  ORDER.forEach((n,i)=>{const a=(i-.5)*Math.PI/10,b=(i+.5)*Math.PI/10,l=live(n)?' live':'',ring=(i%2?'g':'r')+l;
-  const clock=S.game==='clock',at=pt(204,i*Math.PI/10).split(' ');
+  const at=pt(204,i*Math.PI/10).split(' ');
   h+=seg(a,b,34,95,'s'+n+'i',l,'Inner single '+n)+seg(a,b,95,121,'t'+n,ring,'Triple '+n)+seg(a,b,121,157,'s'+n+'o',l,'Outer single '+n)+seg(a,b,157,183,'d'+n,ring,'Double '+n)+
-  (clock&&l?`<circle class="aim" cx="${at[0]}" cy="${at[1]}" r="19"/>`:'')+ // drawn before the number so it sits behind it
+  (aim(n)?`<circle class="aim" cx="${at[0]}" cy="${at[1]}" r="19"/>`:'')+ // drawn before the number so it sits behind it
   `<text class="${l}" x="${pt(204,i*Math.PI/10).split(' ')[0]}" y="${pt(204,i*Math.PI/10).split(' ')[1]}">${n}</text>`});
  const l=live(25)?' live':'';
- if(S.game==='clock'&&l)h+='<circle class="aim" r="40"/>'; // the bull has no number, so ring the bull itself
+ if(aim(25))h+='<circle class="aim" r="40"/>'; // the bull has no number, so ring the bull itself
  return h+`<circle data-k="b " class="g${l}" r="34"><title>Bull 25</title></circle><circle data-k="bb " class="r${l}" r="15"><title>Double bull 50</title></circle>`}
 // Holds on to the records of a game that is leaving Past Games, so deleting another game can't lose them
 function keep(g){for(const[n,p]of Object.entries(S.prof))if(!g.skip?.includes(n)&&g.scores.some(x=>x.slice(0,x.lastIndexOf(': '))===n))addGame(p.kept??=blankRec(),g,n)}
