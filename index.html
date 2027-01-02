@@ -510,7 +510,7 @@ function render(){
  $('#count').textContent=`Players ${S.names.length}/6`;
  $('#rem').disabled=S.names.length<=1;$('#add').disabled=S.names.length>=6;
  document.querySelectorAll('.warn').forEach(e=>e.textContent=note);
- const live=mode().live?.(P[cur],round)??(()=>false);
+ const live=(S.game==='shanghai'&&won>=0?null:mode().live?.(P[cur],round))??(()=>false); // no round 8 target once Shanghai is over
  // numbers that get a green circle: the target in Around the clock and Shanghai, the ones still to close in Cricket
  const hits=n=>buf.trim().split(/\s+/).reduce((a,w)=>{const d=dart(w);return a+(d&&d.n===n?d.x:0)},P[cur].marks[n]||0);
  const aim=S.game==='clock'||S.game==='shanghai'?live:S.game==='cricket'?n=>T.includes(n)&&hits(n)<3:()=>false;
