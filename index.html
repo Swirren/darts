@@ -121,6 +121,7 @@ dialog hr{border:0;border-top:1px solid #3c5548;margin:.6em 0}
 #resumeyes{background:var(--green);border-color:var(--green);color:#fff}
 #board circle.aim{fill:var(--green);stroke:var(--ink);stroke-width:3}#board circle.aim+text{fill:var(--ink);font-weight:700}
 .p .gap{display:none} /* score sits directly under Games won */
+.marks b.ghost{font-weight:400;opacity:.35}
 </style></head><body>
 <header>
 <div class="grp"><button id="new"><svg viewBox="0 0 24 24" width=".9em" height=".9em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-.1em"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 3v5h5"/></svg> New game</button><button id="modebtn" aria-haspopup="dialog"></button><button id="setbtn" aria-haspopup="dialog"><span aria-hidden="true">&#9881;&#65038;</span> Game Settings</button><button class="i" data-info="game" aria-label="How this game works">ⓘ Rules</button></div>
@@ -190,7 +191,10 @@ const MODES={
     if(extra&&P.some((o,i)=>i!==cur&&(o.marks[d.n]||0)<3))p.score+=extra*d.n;
     if(T.every(n=>p.marks[n]===3)&&P.every(o=>o.score<=p.score))return true}
    return false},
-  note:p=>`<div class="marks">${T.map(n=>`<span>${tn(n)}<b>${['','／','✕','Ⓧ'][p.marks[n]||0]}</b></span>`).join('')}</div>`,
+  note(p,g){ // darts entered but not yet submitted show as ghost marks on the thrower's card
+   const have={...p.marks};
+   if(g.isTurn)for(const w of buf.trim().split(/\s+/)){const d=dart(w);if(d?.x&&T.includes(d.n))have[d.n]=Math.min(3,(have[d.n]||0)+d.x)}
+   return `<div class="marks">${T.map(n=>`<span>${tn(n)}<b${have[n]>(p.marks[n]||0)?' class="ghost"':''}>${['','／','✕','Ⓧ'][have[n]||0]}</b></span>`).join('')}</div>`},
   live:()=>n=>T.includes(n),
   rules:()=>'<p>Only 15 to 20 and the bull count. Hit a number 3 times to close it (a double counts as 2 hits, a triple as 3).</p><p>Extra hits on your closed number score points while any opponent still has it open. Close everything with at least as many points as anyone else to win.</p>'},
  clock:{label:'Around the clock',settings:[],start:()=>1,
